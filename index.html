@@ -50,6 +50,8 @@ input{font:inherit;color:inherit}
 .cover{width:min(460px,100%);background:var(--grid);border:2px solid var(--ink);border-radius:10px 14px 14px 10px;box-shadow:8px 8px 0 var(--ink);padding:34px 30px 30px;position:relative;
   background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 8px,transparent 8px 16px)}
 .cover:before{content:"";position:absolute;left:14px;top:0;bottom:0;width:6px;border-left:2px dashed rgba(255,255,255,.35)}
+.wcount{display:table;margin:-10px auto 18px;padding:5px 14px 6px;background:var(--sheet);color:var(--ink);border:2px solid var(--ink);border-radius:999px;font-size:14px;font-weight:700;transform:rotate(-2deg);box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+.wcount b{font-family:var(--disp);color:var(--red);font-size:18px;margin:0 2px;font-variant-numeric:tabular-nums}
 .cover .ttl .q{margin-left:12px;font-size:46px}
 .cover .ttl{display:flex;align-items:center;justify-content:center;margin-bottom:22px !important;font-family:var(--disp);color:#fff;font-size:44px;line-height:1.05;text-align:center;margin:6px 0 4px;letter-spacing:1px}
 .cover .ttl .c{display:inline-grid;place-items:center;width:52px;height:52px;background:var(--sheet);color:var(--red);border:2px solid var(--ink);margin:0 -1px}
@@ -709,7 +711,7 @@ body.en .sp-cells span{font-family:var(--disp)}
   <div class="home">
     <div class="cover">
       <div class="ttl"><span class="c">초</span><span class="c">성</span><span class="q">퀴즈</span></div>
-      
+      <div class="wcount" id="wcount"></div>
       <div class="label"><div class="ln"><span class="k">이름</span><input id="nameIn" maxlength="10" placeholder="이름을 쓰세요" autocomplete="off"></div></div>
       <div class="prow">
         <button class="avbtn" data-a="avrand" id="avBtn" title="이모지 바꾸기"></button>
@@ -2209,10 +2211,16 @@ function applyLang(){
   document.querySelectorAll('.sp-quiz').forEach(e=>e.textContent=T.q);
   document.querySelectorAll('.logo').forEach(e=>{const c=e.querySelector('.cells');if(c)c.innerHTML=T.cells.map(x=>`<span>${x}</span>`).join('');const tn=[...e.childNodes].find(x=>x.nodeType===3);if(tn)tn.nodeValue=T.q==='DRP'?'DRP':'퀴즈'});
   document.querySelectorAll('.langseg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
-  relabelTiles();
+  relabelTiles();wordCount();
   if(LANG==='en'){trNode(document.body);if(!I18N_OBS){I18N_OBS=new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode);if(m.type==='attributes')trNode(m.target)}});I18N_OBS.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title']})}}
   else{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let x;while((x=w.nextNode())){if(x.nodeType===3){if(I18N_ORIG.has(x))x.nodeValue=I18N_ORIG.get(x)}else for(const at of ['placeholder','title'])if(x.dataset&&x.dataset['ko'+at])x.setAttribute(at,x.dataset['ko'+at])}}
 }
+let WC_T=0;
+function wordCount(){const el=document.getElementById('wcount');if(!el)return;
+  const n=BANK.filter(b=>b.lang===LANG&&b.cat!=='custom').length,c=Object.keys(CATS).filter(k=>k!=='custom'&&(CATS[k].lang||'ko')===LANG).length;
+  el.innerHTML=LANG==='en'?`🔤 <b>0</b> words in ${c} topics, waiting for you`:`📚 ${c}과목 · 단어 <b>0</b>개가 기다리는 중`;
+  const b=el.querySelector('b'),t0=performance.now(),id=++WC_T;
+  (function f(t){if(id!==WC_T)return;const k=Math.min(1,(t-t0)/1200),v=Math.round(n*(1-Math.pow(1-k,3)));b.textContent=v.toLocaleString();if(k<1)requestAnimationFrame(f)})(t0)}
 function relabelTiles(){
   const KO='ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ',EN='BCDFGHKLMNPRSTVWZ',J=LANG==='en'?EN:KO;
   document.querySelectorAll('#bfx .bt,#floaters .fi span,#floaters .fi').forEach(d=>{if(d.children.length)return;d.textContent=J[Math.floor(Math.random()*J.length)]});
@@ -2258,7 +2266,7 @@ function confetti(){
     d.style.cssText=`left:${Math.random()*100}vw;background:${cols[i%cols.length]};--t:${(1.4+Math.random()*1.4).toFixed(2)}s;--x:${(Math.random()*200-100).toFixed(0)}px;--rot:${(Math.random()*900-450).toFixed(0)}deg;animation-delay:${(Math.random()*.3).toFixed(2)}s;border-radius:${Math.random()<.4?'50%':'2px'}`;
     document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 }
-function enterHome(){
+function enterHome(){setTimeout(wordCount,350);
   const sp=$('#splash');if(!sp||sp.classList.contains('gone'))return;
   ensureAC();playTrack('lobby');SFX.start();confetti();
   sp.classList.add('gone');$('#home').classList.add('ready');
