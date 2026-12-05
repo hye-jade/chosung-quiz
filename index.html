@@ -125,6 +125,10 @@ input{font:inherit;color:inherit}
 .addrow input{flex:1;min-width:0;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;background:#fff}
 .note{font-size:13px;color:var(--ink2);line-height:1.6;margin:0}
 .lbl{font-weight:700;margin:16px 0 8px;font-size:14px}
+.catall{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle}
+.mini2{font:inherit;font-size:12px;font-weight:700;padding:3px 10px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;cursor:pointer}
+.mini2:active{transform:translateY(1px)}
+.qnote{font-size:12.5px;color:#d6453b;font-weight:700;margin-top:6px}
 .lbl small{font-weight:400;color:var(--ink2);font-size:12px;margin-left:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:0 13px;height:34px;font-size:14px;line-height:1;display:inline-flex;align-items:center;gap:4px}
@@ -899,7 +903,9 @@ let SEEN=new Set();try{SEEN=new Set(JSON.parse(localStorage.getItem('cs_seen')||
 function markSeen(a){SEEN.add(a);if(SEEN.size>4000)SEEN=new Set([...SEEN].slice(-3000));try{localStorage.setItem('cs_seen',JSON.stringify([...SEEN]))}catch(e){}}
 const isHost=()=>mode==='host'||mode==='solo';
 function defaultSettings(){return{mode:'classic',rules:[],randRules:false,cats:ALLCATS.slice(),diff:'normal',qn:20,time:45,golden:true,minL:2,maxL:20,custom:[]}}
-function planOf(s){if(s.mode==='marathon')return{rounds:1,per:Infinity};const per=s.qn<=10?5:10;return{rounds:Math.max(1,Math.round(s.qn/per)),per}}
+function poolSize(s){const k=s.cats.join()+'|'+s.diff+'|'+s.minL+'|'+s.maxL+'|'+(s.custom||[]).length;if(poolSize.k!==k){poolSize.k=k;poolSize.v=poolOf(s).length}return poolSize.v}
+function qTotal(s){return Math.max(1,Math.min(s.qn,poolSize(s)||s.qn))}
+function planOf(s){if(s.mode==='marathon')return{rounds:1,per:Infinity};const t=qTotal(s);let per=s.qn<=10?5:10;if(t<s.qn){if(t<=10)return{rounds:1,per:t};per=t<20?5:10}return{rounds:Math.max(1,Math.floor(t/per)),per}}
 function newGame(code){let cu=[];try{cu=JSON.parse(localStorage.getItem('cs_custom')||'[]')}catch(e){}setCustom(cu);G={hostId:'host',mar:null,mEnd:0,phase:'lobby',code,settings:Object.assign(defaultSettings(),{custom:cu},cu.length?{cats:[...ALLCATS,'custom']}:{}),players:{},order:[],round:0,q:0,cur:null,feed:[],fid:0,phaseEnd:0,roundMods:[],golden:false,used:new Set()}}
 function addPlayer(id,name,bot=false){
   if(G.players[id]){G.players[id].online=true;G.players[id].name=name;return}
@@ -956,6 +962,7 @@ function startRound(){
 function pickWord(){
   const g=G,s=g.settings;
   let cand=poolOf(s);if(!cand.length)cand=BANK;
+  if(cand.some(w=>!g.used.has(w.a)))cand=cand.filter(w=>!g.used.has(w.a));
   const cnt={};for(const w of cand)cnt[w.cat]=(cnt[w.cat]||0)+1;
   const cats=Object.keys(cnt);let tw=0;for(const k of cats)tw+=Math.sqrt(cnt[k]);let rr=Math.random()*tw,pc=cats[0];
   for(const k of cats){rr-=Math.sqrt(cnt[k]);if(rr<=0){pc=k;break}}
@@ -1082,7 +1089,7 @@ async function fetchDesc(w){
       const j=await r.json();if(j.type!=='standard'||!j.extract)continue;const t=maskDesc(j.extract,w.a);if(t){DESC.set(w.a,t);return}}catch(e){}
   }
 }
-function hintLimit(s){return s.mode==='marathon'?3:Math.max(2,Math.round(s.qn/4))}
+function hintLimit(s){return s.mode==='marathon'?3:Math.max(2,Math.round(qTotal(s)/4))}
 function hintLeft(pid){const g=G;g.hused=g.hused||{};return hintLimit(g.settings)-(g.hused[pid]||0)}
 function hint(pid){
   const g=G,mar=g.settings.mode==='marathon'&&g.mar,c=mar?(g.mar[pid]||{}).cur:g.cur;if(g.phase!=='q'||!c)return;
@@ -1485,7 +1492,7 @@ function renderLobby(){
         ${mar?`<div class="pts one"><div><b>1점</b><span>한 문제 맞힐 때마다</span></div></div>
         <ul class="plist"><li>각자 다른 문제를 풀어요</li><li>내 정답·오답은 나만 보여요</li><li>모르면 스킵하고 다음 문제로</li><li>찬스는 한 판에 3번까지</li><li>5분 뒤 점수 높은 사람이 우승</li></ul>`
         :`<div class="pts"><div><b>3점</b><span>1등</span></div><div><b>2점</b><span>2등</span></div><div><b>1점</b><span>3등부터</span></div></div>
-        <ul class="plist"><li>틀려도 무감점</li><li>찬스 쓰면 1점 · 한 판에 ${Math.max(2,Math.round(s.qn/4))}번까지</li>${s.golden?'<li>골든벨 교시는 점수 2배</li>':''}</ul>`}
+        <ul class="plist"><li>틀려도 무감점</li><li>찬스 쓰면 1점 · 한 판에 ${S.hlim||Math.max(2,Math.round(s.qn/4))}번까지</li>${s.golden?'<li>골든벨 교시는 점수 2배</li>':''}</ul>`}
       </div>
     </div>
     <div class="lcol"><div class="sheet ${host?'':'ro'}">
@@ -1496,7 +1503,7 @@ function renderLobby(){
       <div class="modgrid"><button class="mod rand ${s.randRules?'on':''}" data-a="tog" data-k="randRules"><span class="e">🎲</span><b>랜덤 규칙</b><i class="sw"></i><small>가끔씩만 깜짝 규칙이 나와요${s.rules.length?' (켜 둔 것 중에서)':''}</small></button>${Object.entries(MODS).map(([k,m])=>`<button class="mod ${s.rules.includes(k)?'on':''}" data-a="rule" data-k="${k}"><span class="e">${m.e}</span><b>${m.n}</b><i class="sw"></i><small>${m.d}</small></button>`).join('')}</div>
       ${host?`<button class="disc" data-a="ui" data-k="adv">${UI.adv?'세부 설정 접기 ▴':'세부 설정 ▾'}</button>`:''}
       ${host&&UI.adv?`<div class="advbox">
-      <div class="lbl">과목</div>
+      <div class="lbl">과목 <span class="catall"><button class="mini2" data-a="catAll">전체 선택</button><button class="mini2" data-a="catNone">전체 해제</button></span></div>
       <div class="chips">${[...ALLCATS,...((s.custom||[]).length?['custom']:[])].map(k=>chip(s.cats.includes(k),'cat',k,'',CATS[k].e+' '+CATS[k].n)).join('')}</div>
       <div class="lbl">단어 난이도</div>
       <div class="chips">${Object.entries(DIFF).map(([k,v])=>chip((s.diff||'normal')===k,'set','diff',k,v.n)).join('')}</div>
@@ -1511,7 +1518,7 @@ function renderLobby(){
       <div class="addrow"><textarea id="customIn" rows="3" placeholder="예: 우리집 고양이, 금요일 회식, 제주도 여행">${esc((s.custom||[]).join(', '))}</textarea><button class="btn" data-a="custom">저장</button></div></div>`:''}
       </div>`:''}
       <div class="startrow">
-        <span class="pool">${S.pool<20?`⚠️ 문제가 ${S.pool}개뿐이에요. 과목을 더 골라 주세요`:''}</span>
+        <span class="pool">${!s.cats.length?'⚠️ 과목을 하나 이상 골라 주세요':(s.mode!=='marathon'&&S.pool<s.qn)?`📝 단어가 ${S.pool}개라 ${S.rounds*S.per}문제만 나와요 (안 겹치게)`:''}</span>
         ${host?`<button class="btn red big" data-a="start" ${S.players.length<2||!S.pool?'disabled':''}>시작!</button>`:`<span class="wait">방장이 시작하길 기다리는 중…</span>`}
       </div>
     </div></div>
@@ -1673,7 +1680,7 @@ function renderFinal(){
   F.dataset.k=String(S.feed.length);
   F.innerHTML=`<div class="report">
     <div class="stamp bigstamp">참<br>잘했어요</div>
-    <h2>성 적 표</h2><div class="sub">${S.settings.mode==='marathon'?`마라톤 5분`:`${S.rounds}교시 · ${S.settings.qn}문제`} ${GAMEMODES[S.settings.mode].n}</div>
+    <h2>성 적 표</h2><div class="sub">${S.settings.mode==='marathon'?`마라톤 5분`:`${S.rounds}교시 · ${S.rounds*S.per}문제`} ${GAMEMODES[S.settings.mode].n}</div>
     <table class="rtable"><tr><th>등수</th><th>이름</th><th>점수</th><th>정답</th><th>평어</th></tr>
     ${sorted.map((p,i)=>`<tr><td>${i+1}</td><td>${tagOf(p.id)}${p.bot?' 🤖':''}</td><td class="s">${p.score}</td><td>${p.st.ok}</td><td class="g">${grade(p.score)}</td></tr>`).join('')}</table>
     <div class="awards">${aw.map(a=>`<div class="award"><b>${a[0]}</b><span>${tagOf(a[2].p.id)} · ${a[3](a[2].v)}</span></div>`).join('')}</div>
@@ -1753,7 +1760,9 @@ document.addEventListener('click',e=>{
   const s=G.settings;
   switch(a){
     case 'gmode':{s.mode=b.dataset.k;break}
-    case 'cat':{const k=b.dataset.k;if(s.cats.includes(k)){if(s.cats.length>1)s.cats=s.cats.filter(x=>x!==k)}else s.cats.push(k);break}
+    case 'catAll':{s.cats=[...ALLCATS,...((s.custom||[]).length?['custom']:[])];break}
+    case 'catNone':{s.cats=[];break}
+    case 'cat':{const k=b.dataset.k;if(s.cats.includes(k))s.cats=s.cats.filter(x=>x!==k);else s.cats.push(k);break}
     case 'rule':{const k=b.dataset.k;s.rules=s.rules.includes(k)?s.rules.filter(x=>x!==k):[...s.rules,k];break}
     case 'set':{const k=b.dataset.k;s[k]=(k==='time'||k==='qn')?+b.dataset.v:b.dataset.v;break}
     case 'tog':{s[b.dataset.k]=!s[b.dataset.k];break}
@@ -1763,7 +1772,7 @@ document.addEventListener('click',e=>{
       if(list.length&&!s.cats.includes('custom'))s.cats.push('custom');if(!list.length)s.cats=s.cats.filter(x=>x!=='custom');if(!s.cats.length)s.cats=ALLCATS.slice();
       toast(list.length?`우리만의 문제 ${list.length}개 저장!`:'우리만의 문제를 비웠어요');break}
     case 'kick':removePlayer(b.dataset.id);break;
-    case 'start':return startGame();
+    case 'start':if(!s.cats.length){UI.adv=true;toast('과목을 하나 이상 골라주세요');renderLobby();return}return startGame();
     case 'award':return award(b.dataset.id);
     case 'next':return advance();
     case 'again':return backToLobby();
