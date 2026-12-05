@@ -1108,6 +1108,20 @@ const PEER_OPTS={debug:1,config:{iceServers:[
   {urls:'stun:stun.cloudflare.com:3478'}
 ],sdpSemantics:'unified-plan'}};
 function keepAlive(pr){pr.on('disconnected',()=>{if(!pr.destroyed)setTimeout(()=>{try{pr.reconnect()}catch(e){}},800)});pr.on('error',e=>{if(e.type==='unavailable-id'&&mode==='host'&&peer===pr&&G&&G.code)demoteToClient()})}
+/* 큰 데이터(사진·사운드)는 잘게 쪼개서 게임 정보 뒤에 보냄 */
+const CHUNK=12000,inbox={};
+function sendChunks(cn,id,obj){
+  if(!cn||!cn.open||!obj)return;
+  const s=JSON.stringify(obj),n=Math.max(1,Math.ceil(s.length/CHUNK)),k=Math.random().toString(36).slice(2,8);
+  let i=0;const step=()=>{if(!cn.open||i>=n)return;try{cn.send({t:'ac',id,k,i,n,d:s.slice(i*CHUNK,(i+1)*CHUNK)})}catch(e){return}i++;setTimeout(step,30)};step();
+}
+function recvChunk(d,from){
+  const key=from+'|'+d.id+'|'+d.k,b=inbox[key]=inbox[key]||{n:d.n,parts:[],got:0};
+  if(b.parts[d.i]==null){b.parts[d.i]=d.d;b.got++}
+  if(b.got>=b.n){delete inbox[key];try{return JSON.parse(b.parts.join(''))}catch(e){}}
+  return null;
+}
+function cleanAsset(o){o=o||{};return{av:typeof o.av==='string'&&o.av.length<120000?o.av:null,snd:typeof o.snd==='string'&&o.snd.length<400000?o.snd:null}}
 const PFX='chosung-quiz-';
 function setupHostPeer(pr){
   pr.on('connection',cn=>{
@@ -1119,11 +1133,13 @@ function setupHostPeer(pr){
       if(d.t==='j'){
         if(!G.players[id]&&G.order.length>=12){cn.send({t:'full'});return}
         conns[id]=cn;const back=!!G.players[id];addPlayer(id,d.n);
-        ASSETS[id]={av:d.av||null,snd:(d.snd&&d.snd.length<300000)?d.snd:null};try{cn.send({t:'as',a:ASSETS})}catch(e){}sendAssetOne(id);
+        if(!ASSETS[id])ASSETS[id]={av:null,snd:null};
+        setTimeout(()=>{for(const [aid,a] of Object.entries(ASSETS))if(aid!==id)sendChunks(cn,aid,a)},300);
         if(G.settings.mode==='marathon'&&G.phase==='q'&&G.mar&&!G.mar[id])marInit(id);
         pushFeed({k:'sys',txt:`${G.players[id].name} ${back?'다시 ':''}입장`});broadcast();
       }else if(d.t==='g')guess(id,d.x);
       else if(d.t==='h')hint(id);
+      else if(d.t==='ac'){const o=recvChunk(d,id);if(o){ASSETS[id]=cleanAsset(o);for(const [cid,c2] of Object.entries(conns))if(cid!==id)sendChunks(c2,id,ASSETS[id]);render()}}
       else if(d.t==='k')skip(id);
       else if(d.t==='c')chat(id,d.x);
     });
@@ -1150,12 +1166,12 @@ setInterval(()=>{
   const now=Date.now();
   if(mode==='host'&&G){
     for(const [id,cn] of Object.entries(conns)){try{cn.open&&cn.send({t:'p'})}catch(e){}
-      if(lastSeen[id]&&now-lastSeen[id]>8000){const pl=G.players[id];delete conns[id];try{cn.close()}catch(e){}
+      if(lastSeen[id]&&now-lastSeen[id]>13000){const pl=G.players[id];delete conns[id];try{cn.close()}catch(e){}
         if(pl){if(G.phase==='lobby')removePlayer(id);else pl.online=false;pushFeed({k:'sys',txt:`${pl.name} 연결 끊김`});broadcast()}}}
   }
   if(mode==='client'&&hostConn){
     try{hostConn.open&&hostConn.send({t:'p'})}catch(e){}
-    if(document.visibilityState==='visible'&&lastHeard&&now-lastHeard>7000){const cn=hostConn;hostConn=null;try{cn.close()}catch(e){}onHostLost()}
+    if(document.visibilityState==='visible'&&lastHeard&&now-lastHeard>12000){const cn=hostConn;hostConn=null;try{cn.close()}catch(e){}onHostLost()}
   }
 },2000);
 document.addEventListener('visibilitychange',()=>{
@@ -1192,7 +1208,7 @@ function joinOnline(){
 }
 function connectHost(){
   if(!peer||mode!=='client')return;
-  const cn=peer.connect(PFX+roomCode,{reliable:true});hostConn=cn;
+  const cn=peer.connect(PFX+roomCode,{reliable:true,serialization:'json'});hostConn=cn;
   const tries=(connectHost.tries=(connectHost.tries||0)+1);
   setTimeout(()=>{if(mode==='client'&&hostConn===cn&&!cn.open)toast('연결 중이에요… 조금만 기다려 주세요')},6000);
   setTimeout(()=>{if(mode==='client'&&hostConn===cn&&!cn.open){
@@ -1200,8 +1216,8 @@ function connectHost(){
     if(tries<2){toast('다시 연결해 볼게요');connectHost()}
     else{connectHost.tries=0;toast('방에 연결하지 못했어요 · 방장 화면이 켜져 있는지 확인해 주세요');setTimeout(goHome,2500)}
   }},25000);
-  cn.on('open',()=>{connectHost.tries=0;reconn=null;lastHeard=Date.now();cn.send({t:'j',n:myNameStr,av:ME.av,snd:ME.snd})});
-  cn.on('data',d=>{lastHeard=Date.now();if(d.t==='as'){Object.assign(ASSETS,d.a);return render()}if(d.t==='as1'){ASSETS[d.id]=d.a;return render()}if(d.t==='bye'){if(hostConn===cn){hostConn=null;try{cn.close()}catch(e){}onHostLost()}return}if(d.t==='p')return;if(d.t==='s')setState(d.s);else if(d.t==='full'){toast('방이 꽉 찼어요');setTimeout(goHome,1500)}});
+  cn.on('open',()=>{connectHost.tries=0;reconn=null;lastHeard=Date.now();cn.send({t:'j',n:myNameStr});setTimeout(()=>sendChunks(cn,'me',{av:ME.av,snd:ME.snd}),800)});
+  cn.on('data',d=>{lastHeard=Date.now();if(d.t==='ac'){const o=recvChunk(d,'host');if(o){ASSETS[d.id]=cleanAsset(o);render()}return}if(d.t==='as'){Object.assign(ASSETS,d.a);return render()}if(d.t==='as1'){ASSETS[d.id]=d.a;return render()}if(d.t==='bye'){if(hostConn===cn){hostConn=null;try{cn.close()}catch(e){}onHostLost()}return}if(d.t==='p')return;if(d.t==='s')setState(d.s);else if(d.t==='full'){toast('방이 꽉 찼어요');setTimeout(goHome,1500)}});
   cn.on('close',()=>{if(mode==='client'&&hostConn===cn)onHostLost()});
 }
 function onHostLost(){
@@ -1295,7 +1311,7 @@ async function recSound(){
   const rb=$('#recBtn');if(rb.classList.contains('recording'))return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)return toast('이 브라우저는 녹음을 지원하지 않아요');
   let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('마이크를 쓸 수 없어요')}
-  let mr;try{mr=new MediaRecorder(st,{audioBitsPerSecond:32000})}catch(e){mr=new MediaRecorder(st)}
+  let mr;try{mr=new MediaRecorder(st,{audioBitsPerSecond:24000})}catch(e){mr=new MediaRecorder(st)}
   const ch=[];mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
   mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());rb.classList.remove('recording');
     const fr=new FileReader();fr.onload=()=>{ME.snd=fr.result;saveMe();toast('시그니처 사운드 완성! 맞힐 때마다 나와요');try{new Audio(ME.snd).play()}catch(e){}};fr.readAsDataURL(new Blob(ch,{type:mr.mimeType||'audio/webm'}))};
@@ -1304,7 +1320,7 @@ async function recSound(){
   const iv=setInterval(()=>{n--;if(n>0)rb.textContent=`🔴 녹음 중 ${n}`},800);
   mr.start();setTimeout(()=>{clearInterval(iv);if(mr.state!=='inactive')mr.stop();if(bgmBus)bgmBus.gain.value=wasBgm?1:0},2400);
 }
-function sendAssetOne(id){for(const [cid,cn] of Object.entries(conns)){try{cn.open&&cn.send({t:'as1',id,a:ASSETS[id]})}catch(e){}}}
+function sendAssetOne(id){for(const cn of Object.values(conns))sendChunks(cn,id,ASSETS[id])}
 profUI();
 function myName(){const n=$('#nameIn').value.trim();if(!n){toast('이름을 먼저 써 주세요');$('#nameIn').focus();return null}try{localStorage.setItem('cs_name',n)}catch(e){}return n}
 function sendGuess(){
