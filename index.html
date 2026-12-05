@@ -287,6 +287,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 .rank .d{font-size:12px;color:var(--grid);font-weight:700;min-width:44px;text-align:right}
 .answer{padding:14px 18px}
 .ansrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn.cheat{background:#fff4c2}
 .ansrow .lbl2{font-family:var(--disp);font-size:20px}
 #guess{caret-color:var(--red);flex:1;min-width:160px;border:none;border-bottom:2.5px solid var(--ink);background:transparent;font-family:var(--hand);font-size:26px;padding:2px 4px;outline:none}
 #guess:disabled{opacity:.45}
@@ -664,7 +665,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
           <span class="lbl2">답:</span>
           <input id="guess" maxlength="40" autocomplete="off" placeholder="정답을 써 보세요">
           <button class="btn red" data-a="send">제출</button>
-          <button class="btn" data-a="hint" id="hintBtn">찬스</button><button class="btn ghost" data-a="skip" id="skipBtn">스킵</button>
+          <button class="btn" data-a="hint" id="hintBtn">찬스</button><button class="btn cheat" data-a="cheat" id="cheatBtn">🔑</button><button class="btn ghost" data-a="skip" id="skipBtn">스킵</button>
         </div>
         <div id="judge" class="judge"></div><div style="display:none">
         </div>
@@ -931,7 +932,7 @@ function pub(pid){
   const g=G,c=g.cur,now=Date.now();
   const pl=planOf(g.settings);
   const mm=g.settings.mode==='marathon'&&g.mar&&g.mar[pid];
-  return{hostId:g.hostId,hleft:g.phase==='lobby'?0:hintLeft(pid),hlim:hintLimit(g.settings),mhl:null,mprev:mm?mm.prev:null,rounds:pl.rounds,per:pl.per===Infinity?0:pl.per,mRemain:g.mEnd?Math.max(0,g.mEnd-now):MARATHON_MS,phase:g.phase,code:g.code,solo:mode==='solo',unseen:poolOf(g.settings).filter(w=>!SEEN.has(w.a)).length,settings:g.settings,round:g.round,q:mm?mm.n:g.q,golden:g.golden,roundMods:g.roundMods,
+  return{hostId:g.hostId,hleft:g.phase==='lobby'?0:hintLeft(pid),cleft:g.phase==='lobby'?0:cheatLeft(pid),clim:cheatLimit(g.settings),hlim:hintLimit(g.settings),mhl:null,mprev:mm?mm.prev:null,rounds:pl.rounds,per:pl.per===Infinity?0:pl.per,mRemain:g.mEnd?Math.max(0,g.mEnd-now):MARATHON_MS,phase:g.phase,code:g.code,solo:mode==='solo',unseen:poolOf(g.settings).filter(w=>!SEEN.has(w.a)).length,settings:g.settings,round:g.round,q:mm?mm.n:g.q,golden:g.golden,roundMods:g.roundMods,
     players:g.order.map(id=>{const p=g.players[id];return{id,name:p.name,score:p.score,streak:p.streak,bot:p.bot,online:p.online,color:p.color,delta:p.delta,st:p.st}}),
     cur:(mm?mm.cur:c)&&(c=>({timed:c.dur>0,vdur:c.vdur,elapsed:now-c.start,skips:c.skips,items:c.items,mods:c.mods,cat:(c.mods.includes('nocat')&&g.phase==='q')?null:c.cat,len:c.len,dur:c.dur,remain:c.dur?Math.max(0,c.end-now):0,
       revealed:Object.assign({},c.revealed,c.hints[pid]||{}),hintN:c.hintN[pid]||0,free:freeHint(c),htext:(c.htext&&c.htext[pid])||[],correct:c.correct,cmap:c.cmap,ans:g.phase==='q'?null:c.w.a}))(mm?mm.cur:c),
@@ -960,7 +961,7 @@ function questionMods(){
 function resetScores(){for(const id of G.order){const p=G.players[id];p.score=0;p.streak=0;p.delta=0;p.st={ok:0,wrong:0,best:0,fast:null,hint:0}}}
 function startGame(){
   for(const id of [...G.order])if(!G.players[id].online)removePlayer(id);
-  resetScores();G.round=1;G.feed=[];G.used=new Set();G.mEnd=0;G.mar=null;G.hused={};startRound();
+  resetScores();G.round=1;G.feed=[];G.used=new Set();G.mEnd=0;G.mar=null;G.hused={};G.cused={};startRound();
 }
 function startRound(){
   const s=G.settings,pl=planOf(s);G.q=0;
@@ -1109,6 +1110,17 @@ async function fetchDesc(w){
 }
 function hintLimit(s){return s.mode==='marathon'?3:Math.max(2,Math.round(qTotal(s)/4))}
 function hintLeft(pid){const g=G;g.hused=g.hused||{};return hintLimit(g.settings)-(g.hused[pid]||0)}
+function cheatLimit(s){return s.mode==='marathon'?2:Math.max(1,Math.round(qTotal(s)/10))}
+function cheatLeft(pid){const g=G;g.cused=g.cused||{};return cheatLimit(g.settings)-(g.cused[pid]||0)}
+function cheat(pid){
+  const g=G,mar=g.settings.mode==='marathon'&&g.mar,c=mar?(g.mar[pid]||{}).cur:g.cur;if(g.phase!=='q'||!c)return;
+  if(cheatLeft(pid)<=0||c.cmap[pid]||!g.players[pid])return;
+  const have=Object.assign({},c.revealed,c.hints[pid]||{});
+  const left=[...c.syl.keys()].filter(i=>!(i in have));if(left.length<=1)return;
+  const i=left[Math.floor(Math.random()*left.length)];(c.hints[pid]=c.hints[pid]||{})[i]=c.syl[i];
+  g.cused[pid]=(g.cused[pid]||0)+1;c.hintN[pid]=(c.hintN[pid]||0)+1;g.players[pid].st.hint++;
+  pushFeed({k:'cheat',who:pid});broadcast();
+}
 function hint(pid){
   const g=G,mar=g.settings.mode==='marathon'&&g.mar,c=mar?(g.mar[pid]||{}).cur:g.cur;if(g.phase!=='q'||!c)return;
   if(hintLeft(pid)<=0)return;
@@ -1242,6 +1254,7 @@ function setupHostPeer(pr){
         pushFeed({k:'sys',txt:`${G.players[id].name} ${back?'다시 ':''}입장`});broadcast();
       }else if(d.t==='g')guess(id,d.x);
       else if(d.t==='h')hint(id);
+      else if(d.t==='r')cheat(id);
       else if(d.t==='ac'){const o=recvChunk(d,id);if(o){ASSETS[id]=cleanAsset(o);for(const [cid,c2] of Object.entries(conns))if(cid!==id)sendChunks(c2,id,ASSETS[id]);render()}}
       else if(d.t==='k')skip(id);
       else if(d.t==='c')chat(id,d.x);
@@ -1455,6 +1468,7 @@ function sendGuess(){
 }
 function sendChat(){const i=$('#chatIn');const v=i.value.trim();if(!v)return;i.value='';if(mode==='client')hostConn&&hostConn.send({t:'c',x:v});else chat(myId,v)}
 function askSkip(){if(mode==='client')hostConn&&hostConn.send({t:'k'});else skip(myId)}
+function askCheat(){if(mode==='client')hostConn&&hostConn.send({t:'r'});else cheat(myId)}
 function askHint(){if(mode==='client')hostConn&&hostConn.send({t:'h'});else hint(myId)}
 
 /* ================= RENDER ================= */
@@ -1514,7 +1528,7 @@ function renderLobby(){
         ${mar?`<div class="pts one"><div><b>1점</b><span>한 문제 맞힐 때마다</span></div></div>
         <ul class="plist"><li>각자 다른 문제를 풀어요</li><li>내 정답·오답은 나만 보여요</li><li>모르면 스킵하고 다음 문제로</li><li>찬스는 한 판에 3번까지</li><li>5분 뒤 점수 높은 사람이 우승</li></ul>`
         :`<div class="pts"><div><b>3점</b><span>1등</span></div><div><b>2점</b><span>2등</span></div><div><b>1점</b><span>3등부터</span></div></div>
-        <ul class="plist"><li>틀려도 무감점</li><li>찬스 쓰면 1점 · 한 판에 ${S.hlim||Math.max(2,Math.round(s.qn/4))}번까지</li>${s.golden?'<li>골든벨 교시는 점수 2배</li>':''}</ul>`}
+        <ul class="plist"><li>틀려도 무감점</li><li>찬스 쓰면 1점 · 한 판에 ${S.hlim||Math.max(2,Math.round(s.qn/4))}번까지</li><li>🔑 한 글자 공개 치트키 · 한 판에 ${S.clim||1}번</li>${s.golden?'<li>골든벨 교시는 점수 2배</li>':''}</ul>`}
       </div>
     </div>
     <div class="lcol"><div class="sheet ${host?'':'ro'}">
@@ -1621,6 +1635,7 @@ function renderGame(){
     const sk=c&&c.skips&&c.skips[myId];const kb=$('#skipBtn');kb.disabled=!can||sk;kb.textContent=st.mode==='marathon'?'스킵 ➡️':sk?'스킵함':'스킵';if(st.mode==='marathon')kb.disabled=!(S.phase==='q'&&me);
     const hb=$('#hintBtn');hb.disabled=!can;hb.textContent=`💡 찬스 ${S.hleft}/${S.hlim}`;hb.disabled=!can||!(S.hleft>0);
     if(st.mode==='marathon'){hb.disabled=!(S.phase==='q'&&me)||!(S.hleft>0)}
+    const cb=$('#cheatBtn');cb.textContent=`🔑 한 글자 ${S.cleft}/${S.clim}`;cb.title='치트키: 글자 하나 바로 공개 (맞히면 1점)';cb.disabled=!(S.phase==='q'&&me&&(st.mode==='marathon'||!done))||!(S.cleft>0);
     if(S.phase==='q'){
       if(done){const r=c.correct.find(x=>x.id===myId);msg.innerHTML=`<span class="yes">⭕ ${c.timed?c.cmap[myId]+'등으로 ':''}정답! +${r?r.pts:0}</span>${c.timed?' 다른 친구들을 기다리는 중…':''}`}
       else if(sk)msg.textContent='스킵했어요 · 모두 스킵하면 정답을 보여줘요';
@@ -1646,6 +1661,7 @@ function renderGame(){
     if(f.k==='ok')return f.mar?`<div class="ok">${tagOf(f.who)} 🏃 한 문제 통과! <mark>+1</mark></div>`:`<div class="ok">${tagOf(f.who)} ${!S.settings.time?'':f.ord+'등 '}정답!${f.alt?` (${esc(f.alt)})`:''} <small class="sec">${f.sec!=null?f.sec+'초':''}</small> <mark>+${f.pts}</mark></div>`;
     if(f.k==='no')return `<div class="no">${tagOf(f.who)} <span class="wr">✗ ${esc(f.txt)}</span></div>`;
     if(f.k==='hint')return `<div class="hintf">${tagOf(f.who)} 💡 찬스 사용!</div>`;
+    if(f.k==='cheat')return `<div class="hintf">${tagOf(f.who)} 🔑 치트키 사용!</div>`;
     if(f.k==='chat')return `<div class="chat">${tagOf(f.who)} ${esc(f.txt)}</div>`;
     if(f.k==='close')return `<div class="close">${tagOf(f.who)} <u>${esc(f.txt)}</u> 아깝다!</div>`;
     return `<div class="sys">${esc(f.txt)}</div>`;
@@ -1776,6 +1792,7 @@ document.addEventListener('click',e=>{
   if(a==='leaveYes'){$('#confirm').classList.remove('on');goHome();return}
   if(a==='send')return sendGuess();
   if(a==='hint')return askHint();
+  if(a==='cheat')return askCheat();
   if(a==='skip')return askSkip();
   if(a==='chat')return sendChat();
   if(a==='copy'){const url=location.origin+location.pathname+'?room='+S.code;navigator.clipboard?.writeText(url).then(()=>toast('초대 링크를 복사했어요'),()=>toast(url));return}
