@@ -176,6 +176,9 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 .pts b{display:block;font-family:var(--disp);font-weight:400;font-size:24px;color:var(--red)}
 .pts span{font-size:11.5px;color:var(--ink2)}
 .presets.three{grid-template-columns:repeat(3,1fr)}
+.presets.four{grid-template-columns:repeat(4,1fr)}
+@media (max-width:600px){.presets.four{grid-template-columns:1fr 1fr}}
+.cell.fl.wide .b{font-size:calc(var(--cs)*.32)}
 .pts.one{grid-template-columns:1fr}
 .plist{margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.8}
 .mod i{font-size:11px}
@@ -681,13 +684,17 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 @keyframes bfxp{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(.95)}}
 @keyframes bfxw{to{transform:rotate(14deg) scale(1.1)}}
 #gFeed .evok{color:#1f7a4d;font-weight:700}#gFeed .evmiss{color:#b03a2a;font-weight:700}
+.langseg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;margin-right:4px;background:#fff}
+.langseg button{border:0;background:none;font:inherit;font-size:12px;font-weight:800;padding:2px 9px;cursor:pointer;color:var(--ink2)}
+.langseg button.on{background:var(--marker);color:var(--ink)}
+body.en .sp-cells span{font-family:var(--disp)}
 </style>
 </head>
 <body>
 
 <!-- HOME -->
 <section id="home" class="screen on">
-  <div class="homebar"><button class="mute" data-a="bgm" title="배경음악">🎵</button><button class="mute" data-a="mute" title="효과음">🔊</button><button class="mute" data-a="bug" title="버그 제보">🛠️</button></div>
+  <div class="homebar"><span class="langseg"><button data-a="lang" data-l="ko">한</button><button data-a="lang" data-l="en">EN</button></span><button class="mute" data-a="bgm" title="배경음악">🎵</button><button class="mute" data-a="mute" title="효과음">🔊</button><button class="mute" data-a="bug" title="버그 제보">🛠️</button></div>
   <div class="rays"></div>
   <div id="floaters"></div>
   <div id="splash" data-a="splash">
@@ -755,7 +762,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
           <input id="guess" maxlength="40" autocomplete="off" placeholder="메시지 입력…">
           <button class="btn red" data-a="send">보내기</button>
         </div>
-        <div id="judge" class="judge"></div><div style="display:none">
+        <div style="display:none">
         </div>
         <div id="ansMsg" class="ansmsg"></div>
       </div>
@@ -764,6 +771,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 </section>
 
 <div id="final"></div>
+<div id="judge" class="judge"></div>
 <div id="bug"><div class="cbox"><b>🛠️ 버그 제보</b><p>이상한 점을 적어주세요. 게임 상황(모드·문제 번호·기기)은 자동으로 같이 보내져요.</p>
 <textarea id="bugTxt" maxlength="1500" placeholder="예) 정답을 맞게 쳤는데 땡이 떴어요 / 방에 못 들어가요"></textarea>
 <div class="btns"><button class="btn" data-a="bugNo">취소</button><button class="btn red" data-a="bugSend">보내기</button></div></div></div>
@@ -811,6 +819,29 @@ daily:{n:'일상 단어',e:'🗂️',big:1,w:'엄마,아빠,사람,수도,거지
 things:{n:'물건',e:'🧦',w:'냉장고,세탁기,전자레인지,에어컨,선풍기,리모컨,보조배터리,이어폰,스마트폰,노트북,키보드,마우스패드,칫솔,치약,우산,손톱깎이,고무장갑,빨래집게,머리끈,텀블러,지우개,형광펜,스테이플러,가습기,전기장판,돋보기,체중계,휴지통,에코백,슬리퍼,운동화,목도리,장갑,멀티탭,충전기,손거울,돗자리,자물쇠,수세미,옷걸이,휴대폰 케이스,무선 충전기,스마트워치,태블릿,노트북 거치대,모니터,웹캠,마이크,스피커,블루투스 이어폰,헤드폰,게임기,조이스틱,리모컨,공유기,외장하드,유에스비,프린터,복사기,스캐너,계산기,탁상시계,알람시계,손목시계,안경,선글라스,콘택트렌즈,마스크,모자,비니,목걸이,귀걸이,반지,팔찌,지갑,카드지갑,가방,백팩,캐리어,우산꽂이,장우산,양산,우비,장화,슬리퍼,실내화,운동화 끈,양말,스타킹,속옷,잠옷,수건,목욕가운,샤워기,샴푸,린스,바디워시,비누,칫솔꽂이,치실,면봉,화장솜,손톱깎이,족집게,빗,헤어드라이어,고데기,면도기,향수,로션,선크림,립밤,핸드크림,거울,휴지,물티슈,키친타월,행주,수세미,고무장갑,세제,섬유유연제,빨래 건조대,다리미,다리미판,청소기,로봇청소기,물걸레,빗자루,쓰레받기,먼지떨이,쓰레기봉투,음식물 쓰레기통,분리수거함,냄비,프라이팬,주전자,전기밥솥,에어프라이어,믹서기,토스터,커피머신,정수기,식기세척기,도마,칼,가위,국자,뒤집개,집게,젓가락,숟가락,포크,접시,그릇,머그컵,텀블러,보온병,도시락통,밀폐용기,랩,호일,지퍼백,이쑤시개,병따개,와인오프너,냉동실,김치냉장고,식탁,의자,소파,침대,매트리스,베개,이불,담요,커튼,블라인드,조명,스탠드,전구,콘센트,제습기,공기청정기,히터,전기담요,온수매트,가습기 필터,화분,물뿌리개,액자,달력,시계추,책상,책장,서랍장,옷장,행거,옷걸이,신발장,현관 매트,우편함,택배 상자,테이프,커터칼,자,각도기,컴퍼스,연필,샤프,볼펜,만년필,색연필,크레파스,물감,붓,스케치북,공책,수첩,포스트잇,클립,압정,스테이플러 심,풀,수정테이프,책갈피,독서대,돋보기 안경,손전등,건전지,열쇠,도어락,초인종,소화기,구급상자,반창고,체온계,파스'}
 };
 const norm=s=>String(s).replace(/[^가-힣a-zA-Z0-9]/g,'').toLowerCase();
+const CATS_EN={
+  e_food:{n:"Food & Drinks",e:"\ud83c\udf54",w:"pizza,hamburger,sandwich,spaghetti,noodles,pancake,waffle,omelet,salad,soup,steak,sausage,bacon,cheese,butter,bread,toast,cereal,yogurt,popcorn,cookie,cupcake,brownie,donut,muffin,croissant,bagel,pretzel,chocolate,candy,lollipop,ice cream,milkshake,smoothie,lemonade,coffee,tea,hot chocolate,orange juice,milk,water,soda,french fries,fried chicken,hot dog,taco,burrito,sushi,dumpling,rice,curry,ramen,fried rice,meatball,chicken soup,mashed potatoes,potato chips,peanut butter,jelly,honey,maple syrup,ketchup,mustard,mayonnaise,salt,pepper,sugar,flour,egg,scrambled eggs,boiled egg,cake,birthday cake,cheesecake,apple pie,pudding,whipped cream,marshmallow,gummy bear,cotton candy,caramel,granola,oatmeal,dessert,breakfast,lunch,dinner,snack,picnic,barbecue,grilled cheese,mac and cheese,lasagna,meatloaf,nachos,quesadilla,kebab,noodle soup,fish and chips,cinnamon roll,banana bread,garlic bread"},
+  e_animal:{n:"Animals",e:"\ud83d\udc3e",w:"dog,cat,puppy,kitten,rabbit,hamster,horse,cow,pig,sheep,goat,chicken,duck,goose,turkey,donkey,mouse,rat,squirrel,deer,fox,wolf,bear,polar bear,panda,koala,kangaroo,lion,tiger,leopard,cheetah,zebra,giraffe,elephant,rhino,hippo,monkey,gorilla,chimpanzee,camel,llama,raccoon,skunk,beaver,otter,hedgehog,bat,owl,eagle,parrot,penguin,flamingo,peacock,swan,pigeon,crow,seagull,hummingbird,ostrich,dolphin,whale,shark,octopus,jellyfish,starfish,seahorse,crab,lobster,shrimp,turtle,frog,snake,lizard,crocodile,alligator,dinosaur,butterfly,bee,ant,spider,ladybug,mosquito,dragonfly,caterpillar,snail,worm,goldfish,salmon,unicorn,dragon"},
+  e_fruit:{n:"Fruits & Veggies",e:"\ud83c\udf4e",w:"apple,banana,orange,grape,strawberry,blueberry,raspberry,cherry,peach,pear,plum,watermelon,melon,pineapple,mango,kiwi,lemon,lime,coconut,avocado,papaya,grapefruit,tangerine,apricot,fig,pomegranate,cranberry,tomato,potato,sweet potato,carrot,onion,garlic,cucumber,lettuce,cabbage,spinach,broccoli,cauliflower,celery,corn,peas,green beans,pumpkin,zucchini,eggplant,bell pepper,chili pepper,mushroom,radish,beet,ginger,olive,peanut,almond,walnut,cashew,chestnut,pistachio,asparagus,kale,artichoke,parsley,basil,mint"},
+  e_home:{n:"Things at Home",e:"\ud83c\udfe0",w:"table,chair,sofa,couch,bed,pillow,blanket,lamp,mirror,clock,alarm clock,window,door,curtain,carpet,rug,shelf,bookshelf,drawer,closet,wardrobe,cupboard,fridge,refrigerator,freezer,oven,microwave,toaster,kettle,blender,dishwasher,washing machine,dryer,vacuum cleaner,broom,mop,bucket,sink,bathtub,shower,toilet,towel,toothbrush,toothpaste,soap,shampoo,comb,hairbrush,hair dryer,scissors,tape,glue,stapler,pencil,pen,eraser,notebook,calendar,remote control,television,computer,laptop,keyboard,headphones,phone charger,light bulb,candle,vase,plant pot,doorbell,key,lock,umbrella,backpack,wallet,suitcase,basket,trash can,frying pan,cooking pot,spoon,fork,knife,chopsticks,plate,bowl,cup,mug,teapot,napkin,cutting board,ladder,hammer,screwdriver,flashlight,battery,fan,heater,air conditioner,coat hanger,laundry basket,stairs,garage,garden,mailbox"},
+  e_jobs:{n:"Jobs",e:"\ud83d\udc69\u200d\ud83c\udf73",w:"doctor,nurse,dentist,teacher,student,chef,cook,baker,waiter,farmer,firefighter,police officer,pilot,driver,taxi driver,bus driver,mechanic,engineer,scientist,astronaut,artist,painter,singer,dancer,actor,musician,photographer,writer,journalist,lawyer,judge,banker,cashier,shopkeeper,hairdresser,barber,plumber,electrician,carpenter,builder,gardener,mail carrier,librarian,soldier,sailor,fisherman,vet,pharmacist,programmer,designer,architect,accountant,secretary,manager,president,coach,referee,lifeguard,babysitter,zookeeper,magician,clown,detective,tour guide,flight attendant,delivery driver,janitor,surgeon,professor,principal,veterinarian,model,youtuber"},
+  e_places:{n:"Places",e:"\ud83d\udccd",w:"school,hospital,library,museum,park,playground,zoo,aquarium,beach,airport,train station,bus stop,bank,post office,police station,fire station,restaurant,cafe,bakery,supermarket,grocery store,shopping mall,bookstore,pharmacy,hotel,church,temple,stadium,gym,swimming pool,movie theater,theater,concert hall,city hall,office,factory,farm,castle,palace,bridge,tower,lighthouse,tunnel,parking lot,gas station,laundromat,campsite,amusement park,water park,ski resort,island,desert,jungle,forest,mountain,village,city,downtown,neighborhood,kitchen,bathroom,bedroom,living room,classroom,hallway,basement,attic,balcony,backyard,rooftop"},
+  e_body:{n:"Body & Health",e:"\ud83e\udec0",w:"head,hair,face,eye,eyebrow,eyelash,ear,nose,mouth,lip,tooth,tongue,chin,cheek,neck,shoulder,arm,elbow,wrist,hand,finger,thumb,fingernail,chest,stomach,back,hip,leg,knee,ankle,foot,toe,heel,skin,bone,muscle,heart,brain,lung,blood,sneeze,cough,fever,headache,toothache,stomachache,cold,flu,allergy,bandage,medicine,vitamin,pill,doctor visit,hiccup,yawn,sleep,dream,exercise,healthy,hungry,thirsty,tired,sunburn,freckle,dimple,belly button"},
+  e_clothes:{n:"Clothes",e:"\ud83d\udc55",w:"shirt,t-shirt,sweater,hoodie,jacket,coat,raincoat,dress,skirt,pants,jeans,shorts,pajamas,socks,shoes,sneakers,boots,sandals,slippers,high heels,hat,cap,scarf,gloves,mittens,belt,tie,bow tie,sunglasses,glasses,watch,necklace,bracelet,earrings,ring,backpack,handbag,purse,uniform,swimsuit,bathing suit,apron,vest,overalls,leggings,underwear,bathrobe,beanie,crown,costume,button,zipper,pocket,sleeve,collar"},
+  e_nature:{n:"Nature & Weather",e:"\ud83c\udf08",w:"sun,moon,star,sky,cloud,rain,snow,wind,storm,thunder,lightning,rainbow,fog,ice,hail,tornado,hurricane,earthquake,volcano,flood,sunshine,sunrise,sunset,ocean,sea,river,lake,pond,waterfall,mountain,hill,valley,cave,beach,island,desert,forest,jungle,tree,flower,grass,leaf,branch,root,seed,rose,sunflower,tulip,daisy,cactus,mushroom,rock,sand,soil,mud,wave,tide,spring,summer,autumn,winter,snowflake,snowman,icicle,puddle,shadow,planet,earth,galaxy,comet,meteor,astronaut,rocket,telescope,full moon,shooting star"},
+  e_sports:{n:"Sports & Hobbies",e:"\u26bd",w:"soccer,football,basketball,baseball,volleyball,tennis,badminton,table tennis,golf,hockey,bowling,boxing,wrestling,karate,taekwondo,judo,swimming,diving,surfing,skiing,snowboarding,skating,ice skating,skateboarding,cycling,running,jogging,marathon,hiking,camping,fishing,climbing,yoga,dancing,ballet,gymnastics,archery,horse riding,chess,checkers,puzzle,video game,board game,card game,hide and seek,tag,jump rope,hula hoop,kite,frisbee,painting,drawing,singing,reading,cooking,baking,knitting,gardening,photography,origami,karaoke,magic trick,trampoline,roller coaster,water slide,goalkeeper,referee,trophy,medal,whistle,helmet,racket,goal,touchdown,home run,slam dunk"},
+  e_school:{n:"School",e:"\ud83c\udf92",w:"teacher,student,classroom,desk,chair,blackboard,whiteboard,chalk,marker,pencil,pencil case,eraser,ruler,crayon,notebook,textbook,dictionary,backpack,lunch box,homework,test,quiz,exam,grade,report card,recess,lunchtime,break time,principal,library,gym class,art class,music class,science,math,history,geography,english,spelling,alphabet,calculator,globe,map,scissors,glue stick,sticky note,field trip,school bus,graduation,diploma,uniform,locker,hallway,bell,club,science fair,spelling bee,summer vacation,first day of school,best friend,classmate,lesson,question,answer"},
+  e_travel:{n:"Travel & Transport",e:"\u2708\ufe0f",w:"car,bus,train,subway,taxi,truck,van,motorcycle,bicycle,scooter,airplane,helicopter,boat,ship,ferry,sailboat,canoe,submarine,rocket,hot air balloon,cable car,tractor,ambulance,fire truck,police car,school bus,traffic light,crosswalk,highway,road,map,passport,ticket,suitcase,luggage,boarding pass,seat belt,steering wheel,tire,gas station,parking lot,airport,train station,hotel,vacation,road trip,tourist,souvenir,postcard,camera,tent,sleeping bag,compass,backpack,beach towel,sunscreen,flip flops,cruise,jet lag,departure,arrival"},
+  e_tech:{n:"Tech & Media",e:"\ud83d\udcbb",w:"computer,laptop,tablet,smartphone,phone,keyboard,mouse,screen,monitor,printer,camera,speaker,microphone,headphones,earbuds,charger,battery,cable,wifi,internet,website,email,password,username,app,game,video,photo,selfie,emoji,message,text message,video call,podcast,playlist,music,movie,cartoon,television,remote control,robot,drone,virtual reality,artificial intelligence,search engine,social media,hashtag,like button,download,upload,screenshot,keyboard shortcut,smart watch,power bank,flash drive,trash folder,dark mode"},
+  e_feel:{n:"Feelings & Personality",e:"\ud83d\ude0a",w:"happy,sad,angry,excited,nervous,scared,surprised,bored,tired,sleepy,hungry,lonely,proud,jealous,shy,brave,calm,curious,confused,grateful,hopeful,worried,relaxed,silly,funny,kind,friendly,polite,rude,honest,lazy,smart,clever,patient,generous,cheerful,grumpy,moody,stubborn,creative,confident,embarrassed,disappointed,delighted,thankful,cozy,sweet,gentle,loud,quiet,messy,neat,careful,careless,helpful,selfish,love,friendship,happiness,laughter,smile,tears,hug,kiss,dream,wish"},
+  e_phrase:{n:"Easy Phrases",e:"\ud83d\udcac",w:"piece of cake,break a leg,good luck,good morning,good night,thank you,excuse me,see you later,happy birthday,merry christmas,happy new year,best friends forever,just kidding,no problem,of course,time flies,better late than never,practice makes perfect,easy peasy,once upon a time,happily ever after,the end,let it go,hang in there,take it easy,sweet dreams,welcome home,long time no see,nice to meet you,how are you,all you can eat,first come first served,rise and shine,on the way,last minute,big deal,game over,level up,high five,thumbs up,no way,oh my god,just do it,keep calm,stay home,walk the dog,brush your teeth,wash your hands,make a wish,save the date,time to go,see you soon,love you,miss you"},
+  e_compound:{n:"Compound Words",e:"\ud83e\udde9",w:"sunflower,rainbow,snowman,butterfly,firefly,ladybug,goldfish,starfish,jellyfish,cupcake,pancake,popcorn,milkshake,toothbrush,toothpaste,bathroom,bedroom,classroom,playground,football,basketball,baseball,skateboard,keyboard,notebook,headphones,sunglasses,raincoat,earring,fingernail,eyebrow,airplane,sailboat,lighthouse,waterfall,sunshine,moonlight,daydream,weekend,birthday,homework,handshake,sandcastle,snowflake,watermelon,blueberry,strawberry,grapefruit,doorbell,mailbox,fireworks,bookshelf,backpack,spaceship,superhero,teapot,teaspoon,cheeseburger,hotdog,meatball,doghouse,bedtime,lunchbox,necklace,wristwatch"},
+  e_world:{n:"Countries & Cities",e:"\ud83c\udf0d",w:"korea,japan,china,india,thailand,vietnam,australia,new zealand,canada,mexico,brazil,argentina,france,italy,spain,germany,england,ireland,greece,egypt,russia,sweden,norway,switzerland,netherlands,turkey,america,hawaii,alaska,seoul,tokyo,beijing,bangkok,singapore,sydney,london,paris,rome,madrid,berlin,amsterdam,new york,los angeles,san francisco,las vegas,chicago,toronto,vancouver,mexico city,rio de janeiro,cairo,dubai,hong kong,istanbul,venice,barcelona,moscow,iceland,africa,europe,asia,antarctica,north pole,south pole"},
+  e_story:{n:"Fairy Tales & Fantasy",e:"\ud83e\uddda",w:"cinderella,snow white,sleeping beauty,little red riding hood,goldilocks,three little pigs,jack and the beanstalk,hansel and gretel,the little mermaid,beauty and the beast,peter pan,pinocchio,alice in wonderland,the ugly duckling,rapunzel,aladdin,santa claus,tooth fairy,easter bunny,fairy godmother,magic wand,glass slipper,genie,mermaid,unicorn,dragon,wizard,witch,fairy,giant,dwarf,elf,troll,ghost,vampire,zombie,monster,superhero,princess,prince,king,queen,knight,castle,treasure chest,pirate,treasure map,magic carpet,crystal ball,frog prince,gingerbread man,big bad wolf,happily ever after"},
+  e_movie:{n:"Animated Movies",e:"\ud83c\udfac",w:"frozen,toy story,finding nemo,the lion king,shrek,minions,despicable me,inside out,up,coco,moana,encanto,zootopia,cars,ratatouille,wall e,monsters inc,the incredibles,kung fu panda,madagascar,ice age,how to train your dragon,tangled,the little mermaid,beauty and the beast,aladdin,mulan,cinderella,snow white,spirited away,my neighbor totoro,pokemon,the jungle book,peter pan,dumbo,bambi,pinocchio,winnie the pooh,the secret life of pets,sing,trolls,the smurfs,paddington,turning red,elemental,luca,wish"},
+  e_daily:{n:"Everyday Words",e:"\ud83d\uddc2\ufe0f",w:"apple,baby,ball,balloon,bed,bell,bicycle,bird,birthday,blanket,boat,book,bottle,box,bread,bridge,brother,brush,bucket,butterfly,button,cake,camera,candle,candy,car,card,carpet,castle,chair,cheese,child,city,clock,cloud,coin,computer,cookie,crown,cup,dance,dinner,doctor,dog,doll,door,dream,drum,egg,family,farm,father,feather,fire,fish,flag,flower,forest,friend,game,garden,gift,glass,glove,gold,grass,guitar,hat,heart,holiday,horse,house,ice,island,jacket,juice,key,king,kitchen,kite,lamp,letter,light,lion,map,market,milk,mirror,money,moon,mother,mountain,music,necklace,nest,newspaper,night,ocean,orange,paint,paper,park,party,pen,pencil,phone,photo,piano,picnic,picture,pillow,pizza,plane,plant,pocket,present,prince,puzzle,queen,rabbit,radio,rain,ring,river,road,robot,rocket,room,rose,sand,school,sea,shadow,ship,shoe,shop,singer,sister,sky,smile,snow,sock,song,spoon,star,station,stone,story,street,sugar,summer,sun,table,teacher,telephone,tent,ticket,tiger,toy,train,tree,umbrella,village,violin,wall,watch,water,wave,wheel,window,winter,wolf,world,zoo,airport,alarm,anchor,angel,ankle,arrow,bakery,bandage,basket,battery,beach,blossom,bubble,cabin,calendar,camel,canvas,carrot,cave,ceiling,chalk,chimney,circle,coffee,collar,compass,cotton,cushion,desert,diamond,dinosaur,envelope,factory,fountain,fridge,garage,ghost,giant,globe,hammer,harbor,helmet,honey,iceberg,jewel,jungle,kettle,ladder,lemon,library,magnet,marble,medal,menu,microwave,mitten,needle,noodle,orchestra,oven,palace,parrot,passport,peanut,pebble,penguin,pepper,pirate,planet,pumpkin,pyramid,rainbow,recipe,ribbon,sailor,salad,scarf,shell,shower,skeleton,sled,snail,soap,spider,stamp,statue,sweater,tablet,tooth,tractor,treasure,trophy,tunnel,turtle,vase,volcano,wallet,whistle,wizard,yogurt"}
+};
+let LANG=(()=>{try{return localStorage.getItem('cs_lang')||'ko'}catch(e){return 'ko'}})();
 const BANK=[];
 for(const [k,c] of Object.entries(CATS)){
   const seen=new Set();let rank=0;
@@ -818,17 +849,26 @@ for(const [k,c] of Object.entries(CATS)){
     const [a,...al]=raw.trim().split('/');
     if(!a||!/^[가-힣 ]+$/.test(a)||seen.has(a))continue;
     seen.add(a);
-    BANK.push({cat:k,a,acc:[a,...al].map(norm),len:a.replace(/ /g,'').length,r:rank,lvl:c.lvl||1});
+    BANK.push({cat:k,a,acc:[a,...al].map(norm),len:a.replace(/ /g,'').length,r:rank,lvl:c.lvl||1,lang:'ko'});
   }
 }
+for(const [k,c] of Object.entries(CATS_EN)){
+  CATS[k]={n:c.n,e:c.e,w:'',lang:'en'};let rank=0;const seen=new Set();
+  for(const raw of c.w.split(',')){rank++;const a=raw.trim();if(!a||seen.has(a))continue;seen.add(a);
+    BANK.push({cat:k,a,acc:[norm(a)],len:a.replace(/[^a-z]/g,'').length,r:rank,lvl:1,lang:'en'})}
+}
 CATS.custom={n:'우리만의 문제',e:'⭐',w:''};
-const ALLCATS=Object.keys(CATS).filter(k=>k!=='custom');
+const ALLCATS=Object.keys(CATS).filter(k=>k!=='custom'&&CATS[k].lang!=='en');
+const ALLCATS_EN=Object.keys(CATS_EN);
+const catKeys=lang=>lang==='en'?ALLCATS_EN:ALLCATS;
 const ALLSET=new Set(BANK.map(w=>norm(w.a)));
 function setCustom(list){
   for(let i=BANK.length-1;i>=0;i--)if(BANK[i].cat==='custom')BANK.splice(i,1);
-  for(const a of list){if(/^[가-힣 ]+$/.test(a)&&a.replace(/ /g,'').length>=2){BANK.push({cat:'custom',a,acc:[norm(a)],len:a.replace(/ /g,'').length});ALLSET.add(norm(a))}}
+  for(const a0 of list){const a=String(a0).trim();
+    if(/^[가-힣 ]+$/.test(a)&&a.replace(/ /g,'').length>=2){BANK.push({cat:'custom',a,acc:[norm(a)],len:a.replace(/ /g,'').length,lang:'ko'});ALLSET.add(norm(a))}
+    else if(/^[a-zA-Z][a-zA-Z '\-]*$/.test(a)&&a.replace(/[^a-zA-Z]/g,'').length>=2){const l=a.toLowerCase();BANK.push({cat:'custom',a:l,acc:[norm(l)],len:l.replace(/[^a-z]/g,'').length,lang:'en'});ALLSET.add(norm(l))}}
 }
-const DICT=new Set();let dictLoading=false;
+const DICT=new Set(),DICT_EN=new Set();let dictLoading=false;
 const DEFS={};
 const NODEF=new Set(['movie','drama','kpop','song','star','anime','chara','brand','snack','book','art','classic','quote','custom']);
 const defOf=w=>NODEF.has(w.cat)?null:DEFS[w.a];
@@ -842,7 +882,7 @@ function defKind(d){if(!d)return null;let t=d.replace(/[.…]+$/,'').trim();
   const ws=t.split(' ');let k=ws.slice(-1)[0];if(k.length<2||k.includes('○')||/(함|됨|짐|임|있음|없음|하기|되기)$/.test(k)||/^(것|일|데|말|중|수|때|상태|모양|성질|행동|짓)$/.test(k))return null;
   return k===t?null:k}
 /* 단어별 힌트 사다리: 모호 → 구체 */
-function freeHint(c){if(c.len>2)return null;if(c.freeT===undefined){const l=hintLadder(c.w,c.mods);c.freeT=l[0]||(DESC.get(c.w.a)&&informative(DESC.get(c.w.a))?'📖 '+DESC.get(c.w.a):null)}return c.freeT}
+function freeHint(c){if(c.en?c.cells>2:c.len>2)return null;if(c.freeT===undefined){const l=hintLadder(c.w,c.mods);c.freeT=l[0]||(DESC.get(c.w.a)&&informative(DESC.get(c.w.a))?'📖 '+DESC.get(c.w.a):null)}return c.freeT}
 const HGEN=new Set('영화 드라마 프로그램 예능 시리즈 텔레비전 방송 가수 그룹 밴드 음악 노래 싱글 앨범 음반 배우 방송인 선수 모델 게임 비디오 만화 웹툰 애니메이션 캐릭터 등장인물 주인공 소설 작품 그림 회화 화가 작곡가 오페라 뮤지컬 기업 회사 브랜드 서비스 과자 음식 요리 음료 동물 식물 도시 국가 나라 수도 철학자 철학 개념 용어 이론 과학자 인물 국왕 사건 전투 전쟁 명소 직업 사람 스포츠 경기 과일 채소 나무 총칭 일종 하나 종류 대한민국 한국 미국 일본 영국 중국 제작 개봉 방영 발매 연출 감독 출연 데뷔 소속 결성 활동 출신 가장 주로'.split(' '));
 function informative(s){if(/\||px\b|thumb|섬네일|^[A-Za-z]/.test(s))return false;
   const t=(s.match(/[0-9]*[가-힣A-Za-z]{2,}/g)||[]).map(x=>x.replace(/(의|은|는|이|가|을|를|에|에서|으로|로|와|과|이며|이자|인|한|된|하는|에게|이다|다)$/,'')).filter(x=>x.length>=2&&!HGEN.has(x));
@@ -861,6 +901,7 @@ function hintLadder(w,mods){
 }
 async function loadDict(){
   if(dictLoading)return;dictLoading=true;loadDefs();
+  fetch('words_en.txt').then(r=>r.ok?r.text():'').then(t=>{for(const w of t.split('\n')){const x=w.trim();if(x)DICT_EN.add(x)}}).catch(()=>{});
   for(const u of ['words.txt','https://raw.githubusercontent.com/acidsound/korean_wordlist/master/wordslistUnique.txt']){
     try{const r=await fetch(u);if(!r.ok)continue;const t=await r.text();for(const w of t.split('\n')){const x=w.trim();if(x)DICT.add(x)}if(DICT.size>1000)return}catch(e){}
   }
@@ -886,15 +927,16 @@ const MODS={
   wobble:{n:'흔들흔들',d:'글자가 춤을 춰요',e:'〰'}
 };
 // 화면 표시용 (내부 규칙 이름)
-const LABEL=Object.assign({},MODS,{nospace:{n:'띄어쓰기 없음',e:'␣'},fakespace:{n:'엉뚱한 띄어쓰기',e:'␣'},vowel:{n:'모음 퀴즈',e:'ㅏ'}});
-const GAMEMODES={
-  classic:{n:'정석 초성퀴즈',d:''},
-  vowel:{n:'모음 퀴즈',d:''},
-  marathon:{n:'마라톤 5분',d:''}
-};
+const LABEL=Object.assign({},MODS,{nospace:{n:'띄어쓰기 없음',e:'␣'},fakespace:{n:'엉뚱한 띄어쓰기',e:'␣'},vowel:{n:'모음 퀴즈',e:'ㅏ'},init:{n:'Initials',e:'🔠'}});
+const GAMEMODES_KO={classic:{n:'정석 초성퀴즈',d:''},vowel:{n:'모음 퀴즈',d:''},marathon:{n:'마라톤 5분',d:''}};
+const GAMEMODES_EN={classic:{n:'Vowel Drop',d:''},vowel:{n:'Vowels Only',d:''},initials:{n:'Initials',d:''},marathon:{n:'Marathon 5 min',d:''}};
+const GAMEMODES=new Proxy({},{get:(_,k)=>((S&&S.settings&&S.settings.lang==='en')?GAMEMODES_EN:GAMEMODES_KO)[k]||GAMEMODES_KO[k]||GAMEMODES_EN[k]});
+const gameModes=lang=>lang==='en'?GAMEMODES_EN:GAMEMODES_KO;
 const MARATHON_MS=5*60*1000;
 const COLORS=['#ffe14d','#9be3c4','#ffb3c7','#a8c8ff','#ffcf99','#d4b8ff','#c6f08a','#ffd6f5','#9fe7f5','#ffc4a3','#e3e37a','#c9d6ff'];
-const BOTS=['철수','영희','바둑이','순이','민수','지영'];
+const BOTS_KO=['철수','영희','바둑이','순이','민수','지영'],BOTS_EN=['Max','Lily','Bobo','Mia','Leo','Zoe'];
+const botNames=()=>LANG==='en'?BOTS_EN:BOTS_KO;
+const logoHTML=()=>LANG==='en'?'<div class="logo"><div class="cells"><span>V</span><span>W</span><span>L</span></div>DRP</div>':'<div class="logo"><div class="cells"><span>초</span><span>성</span></div>퀴즈</div>';
 
 /* ================= UTIL ================= */
 const $=s=>document.querySelector(s);
@@ -924,7 +966,7 @@ const SFX={
 };
 /* 짧은 내레이션 (브라우저 한국어 음성, 없으면 조용히 생략) */
 let lastSay=0;
-function say(t){if(muted||!('speechSynthesis' in window))return;const now=Date.now();if(now-lastSay<1200)return;lastSay=now;try{const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));if(!v)return;const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='ko-KR';u.rate=1.15;u.pitch=1.25;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(t,en){if(muted||!('speechSynthesis' in window))return;if(LANG==='en'&&en)t=en;const now=Date.now();if(now-lastSay<1200)return;lastSay=now;try{const v=speechSynthesis.getVoices().find(v=>LANG==='en'?/^en/i.test(v.lang):/^ko/i.test(v.lang));if(!v)return;const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=LANG==='en'?'en-US':'ko-KR';u.rate=1.15;u.pitch=1.25;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ================= BGM (chiptune, generated) ================= */
@@ -986,10 +1028,27 @@ document.addEventListener('pointerdown',ensureAC,{capture:true});
 document.addEventListener('keydown',ensureAC,{capture:true});
 
 /* ================= BUILD QUESTION ================= */
+/* 한 칸 단위로 쪼개기. 한국어: 음절. 영어: drop=자음(뒤따르는 모음은 공개 때), vowel=글자, init=단어 */
+const kindOf=mods=>mods.includes('init')?'init':mods.includes('vowel')?'vowel':'cho';
+const isEnText=a=>/^[a-z]/i.test(String(a||''));
+function unitize(ans,kind){
+  const out=[];
+  if(!isEnText(ans)){for(const ch of ans){if(ch===' ')out.push({sp:1});else out.push({u:ch,c:kind==='vowel'?jung(ch):cho(ch)})}return out}
+  String(ans).toUpperCase().split(' ').forEach((wd,wi)=>{if(wi)out.push({sp:1});
+    const L=wd.replace(/[^A-Z]/g,'');if(!L)return;
+    if(kind==='init'){out.push({u:L,c:L[0]});return}
+    if(kind==='vowel'){for(const ch of L)out.push({u:ch,c:/[AEIOU]/.test(ch)?ch:'·'});return}
+    let lead='',cur=null;
+    for(const ch of L){if(/[AEIOU]/.test(ch)){if(cur)cur.u+=ch;else lead+=ch}else{cur={u:lead+ch,c:ch};lead='';out.push(cur)}}
+    if(!cur)out.push({u:L,c:L[0]});
+  });
+  return out;
+}
+const enPat=(raw,kind)=>{const s=String(raw).toUpperCase().replace(/[^A-Z ]/g,' ').trim();if(kind==='init')return s.split(/\s+/).map(x=>x[0]).join('');const L=s.replace(/ /g,'');return kind==='vowel'?L.replace(/[^AEIOU]/g,'·'):L.replace(/[AEIOU]/g,'')};
 function build(ans,mods){
   const has=m=>mods.includes(m);
   let arr=[];let idx=0;
-  for(const ch of ans){if(ch===' ')arr.push({sp:1});else arr.push({i:idx++,c:has('vowel')?jung(ch):cho(ch)})}
+  for(const x of unitize(ans,kindOf(mods))){if(x.sp)arr.push({sp:1});else arr.push({i:idx++,c:x.c})}
   if(has('nospace')||has('fakespace')||has('shuffle'))arr=arr.filter(x=>!x.sp);
   if(has('fakespace')&&arr.length>=2){
     const n=arr.length,k=rnd(1,Math.max(1,Math.min(3,Math.floor(n/2))));
@@ -1014,8 +1073,11 @@ let G=null,S=null,T0=0,dirty=false;const UI={adv:false,teacher:false};
 let SEEN=new Set();try{SEEN=new Set(JSON.parse(localStorage.getItem('cs_seen')||'[]'))}catch(e){}
 function markSeen(a){SEEN.add(a);if(SEEN.size>4000)SEEN=new Set([...SEEN].slice(-3000));try{localStorage.setItem('cs_seen',JSON.stringify([...SEEN]))}catch(e){}}
 const isHost=()=>mode==='host'||mode==='solo';
-const BASECATS=['daily','things','food','nature','fruit','jobs','snack','school','world','sports','movie','drama'];
-function defaultSettings(){return{mode:'classic',rules:[],randRules:false,cats:BASECATS.filter(k=>CATS[k]),diff:'normal',qn:20,time:45,golden:true,minL:2,maxL:20,custom:[]}}
+const BASECATS_KO=['daily','things','food','nature','fruit','jobs','snack','school','world','sports','movie','drama'];
+const BASECATS_EN=['e_daily','e_food','e_animal','e_fruit','e_home','e_body','e_clothes','e_nature','e_jobs','e_places','e_school','e_sports'];
+const baseCats=lang=>lang==='en'?BASECATS_EN:BASECATS_KO;
+const BASECATS=BASECATS_KO;
+function defaultSettings(){return{lang:LANG,mode:'classic',rules:[],randRules:false,cats:baseCats(LANG).filter(k=>CATS[k]),diff:'normal',qn:20,time:45,golden:true,minL:2,maxL:20,custom:[]}}
 function poolSize(s){const k=s.cats.join()+'|'+s.diff+'|'+s.minL+'|'+s.maxL+'|'+(s.custom||[]).length;if(poolSize.k!==k){poolSize.k=k;poolSize.v=poolOf(s).length}return poolSize.v}
 function qTotal(s){return Math.max(1,Math.min(s.qn,poolSize(s)||s.qn))}
 function planOf(s){if(s.mode==='marathon')return{rounds:1,per:Infinity};const t=qTotal(s);let per=s.qn<=10?5:10;if(t<s.qn){if(t<=10)return{rounds:1,per:t};per=t<20?5:10}return{rounds:Math.max(1,Math.floor(t/per)),per}}
@@ -1028,7 +1090,9 @@ function addPlayer(id,name,bot=false){
 function removePlayer(id){delete G.players[id];G.order=G.order.filter(x=>x!==id)}
 function pushFeed(e){e.id=++G.fid;if(e.k==='ev')e.t=Date.now();G.feed.push(e);if(G.feed.length>60)G.feed.shift()}
 const DIFF={easy:{n:'쉬움',d:'자주 쓰는 단어만 · 철학·경제·과학·역사 제외',cut:900},normal:{n:'보통',d:'',cut:2200},hard:{n:'어려움',d:'덜 익숙한 단어까지',cut:1e9}};
-function poolOf(s){const cut=(DIFF[s.diff]||DIFF.normal).cut,easy=s.diff==='easy';return BANK.filter(w=>s.cats.includes(w.cat)&&!(easy&&w.lvl>=2)&&w.len>=s.minL&&w.len<=s.maxL&&!(w.cat==='daily'&&w.r>cut))}
+function poolOf(s){const cut=(DIFF[s.diff]||DIFF.normal).cut,easy=s.diff==='easy',L=s.lang||'ko';
+  if(L==='en'){const mx=s.diff==='easy'?2:s.diff==='hard'?5:4;return BANK.filter(w=>w.lang==='en'&&s.cats.includes(w.cat)&&(w.cat==='custom'||(STARS[w.cat+':'+w.a]||2)<=mx)&&(s.mode!=='initials'||w.a.split(' ').length>=3||(/ /.test(w.a)&&['e_phrase','e_story','e_movie'].includes(w.cat))))}
+  return BANK.filter(w=>w.lang!=='en'&&s.cats.includes(w.cat)&&!(easy&&w.lvl>=2)&&w.len>=s.minL&&w.len<=s.maxL&&!(w.cat==='daily'&&w.r>cut))}
 
 function pub(pid){
   const g=G,c=g.cur,now=Date.now();
@@ -1037,7 +1101,7 @@ function pub(pid){
   return{hostId:g.hostId,hleft:g.phase==='lobby'?0:hintLeft(pid),cleft:g.phase==='lobby'?0:cheatLeft(pid),clim:cheatLimit(g.settings),hlim:hintLimit(g.settings),mhl:null,mprev:mm?mm.prev:null,rounds:pl.rounds,per:pl.per===Infinity?0:pl.per,mRemain:g.mEnd?Math.max(0,g.mEnd-now):MARATHON_MS,phase:g.phase,code:g.code,solo:mode==='solo',unseen:poolOf(g.settings).filter(w=>!SEEN.has(w.a)).length,settings:g.settings,round:g.round,q:mm?mm.n:g.q,golden:g.golden,roundMods:g.roundMods,
     players:g.order.map(id=>{const p=g.players[id];return{id,name:p.name,score:p.score,streak:p.streak,bot:p.bot,online:p.online,color:p.color,delta:p.delta,st:p.st}}),
     cur:(mm?mm.cur:c)&&(c=>({stars:c.stars,timed:c.dur>0,vdur:c.vdur,elapsed:now-c.start,skips:c.skips,items:c.items,mods:c.mods,cat:(c.mods.includes('nocat')&&g.phase==='q')?null:c.cat,len:c.len,dur:c.dur,remain:c.dur?Math.max(0,c.end-now):0,
-      long:c.len>=LONG,revealed:Object.assign({},c.revealed,c.hints[pid]||{}),hintN:c.hintN[pid]||0,free:freeHint(c),pubh:c.pub||[],htext:(c.htext&&c.htext[pid])||[],correct:c.correct,cmap:c.cmap,ans:g.phase==='q'?null:c.w.a}))(mm?mm.cur:c),
+      long:c.long,en:c.en,revealed:Object.assign({},c.revealed,c.hints[pid]||{}),hintN:c.hintN[pid]||0,free:freeHint(c),pubh:c.pub||[],htext:(c.htext&&c.htext[pid])||[],correct:c.correct,cmap:c.cmap,ans:g.phase==='q'?null:c.w.a}))(mm?mm.cur:c),
     feed:g.feed.filter(f=>!f.priv||f.priv===pid).slice(-30),phaseRemain:Math.max(0,g.phaseEnd-now),pool:poolOf(g.settings).length};
 }
 function broadcast(){
@@ -1048,7 +1112,7 @@ function setState(s){S=s;T0=performance.now();render()}
 
 /* ---------- host engine ---------- */
 function questionMods(){
-  const s=G.settings,out=s.mode==='vowel'?['vowel']:[];
+  const s=G.settings,out=s.mode==='vowel'?['vowel']:s.mode==='initials'?['init']:[];
   let pick=s.rules;
   if(s.randRules){
     const pool=s.rules.length?s.rules:Object.keys(MODS);
@@ -1101,9 +1165,10 @@ function starsOf(w){
 }
 function makeQ(w,mods,now,dur){
   fetchDesc(w);
-  const syl=[...w.a.replace(/ /g,'')];
+  const en=w.lang==='en';
+  const syl=en?unitize(w.a,kindOf(mods)).filter(x=>!x.sp).map(x=>x.u):[...w.a.replace(/ /g,'')];
   const vdur=dur||Math.max(20000,syl.length*6000);
-  const c={w,stars:starsOf(w),cat:w.cat,mods,items:build(w.a,mods),syl,len:syl.length,start:now,dur,vdur,end:dur?now+dur:Infinity,
+  const c={w,en,long:en?w.len>=12:w.len>=8,stars:starsOf(w),cat:w.cat,mods,items:build(w.a,mods),syl,len:en?w.len:syl.length,cells:syl.length,start:now,dur,vdur,end:dur?now+dur:Infinity,
     revealed:{},hints:{},hintN:{},correct:[],cmap:{},skips:{},rv:0,rvOrder:[],botPlan:[]};
   if(mods.includes('reveal')){const R=Math.max(1,Math.min(syl.length-1,Math.floor(syl.length*.6)));c.rvOrder=shuf([...syl.keys()]).slice(0,R)}
   return c;
@@ -1119,7 +1184,7 @@ function nextQuestion(){
     const p=g.players[id];p.delta=0;
     if(p.bot){
       const ok=Math.random()<Math.max(.25,.7-hard*.12+(w.len<=4?.1:0));
-      if(Math.random()<.5){const nm=nearMiss(w,mods.includes('vowel'));if(nm)c.botPlan.push({id,at:now+vdur*(.12+Math.random()*.3),ok:false,txt:nm})}
+      if(Math.random()<.5){const nm=nearMiss(w,mods.includes('vowel'),mods);if(nm)c.botPlan.push({id,at:now+vdur*(.12+Math.random()*.3),ok:false,txt:nm})}
       if(ok)c.botPlan.push({id,at:now+vdur*(.3+Math.random()*.6),ok:true});
     }
   }
@@ -1143,9 +1208,9 @@ function marGuess(pid,text){
   const m=G.mar[pid],p=G.players[pid];if(!m||!p||!m.cur)return;const c=m.cur;
   const t=norm(text);if(!t)return;const v=c.mods.includes('vowel');
   const exact=c.w.acc.includes(t);
-  const real=!exact&&(ALLSET.has(t)||DICT.has(t))&&/^[가-힣]+$/.test(t)&&pat(t,v)===pat(c.w.a,v);
-  if(exact||(real&&c.len>=4)){
-    const lp=c.len>=LONG?2:1;p.score+=lp;p.delta=lp;p.streak++;p.st.ok++;p.st.best=Math.max(p.st.best,p.streak);
+  const real=!exact&&(c.en?((String(text).toLowerCase().match(/[a-z]+/g)||[]).every(x=>DICT_EN.has(x)||ALLSET.has(x))):((ALLSET.has(t)||DICT.has(t))&&/^[가-힣]+$/.test(t)&&pat(t,v)===pat(c.w.a,v)));
+  if(exact||(!c.en&&real&&c.len>=4)){
+    const lp=c.long?2:1;p.score+=lp;p.delta=lp;p.streak++;p.st.ok++;p.st.best=Math.max(p.st.best,p.streak);
     const sec=+((Date.now()-c.start)/1000).toFixed(1);p.st.fast=p.st.fast==null?sec:Math.min(p.st.fast,sec);
     m.prev={a:c.w.a,ok:1};
     pushFeed({k:'ok',who:pid,pts:lp,sec,mar:1});
@@ -1154,7 +1219,10 @@ function marGuess(pid,text){
   else{p.st.wrong++;pushFeed({k:'no',who:pid,txt:String(text).trim().slice(0,30),priv:pid})}
   broadcast();
 }
-function nearMiss(w,v){
+function nearMiss(w,v,mods){
+  if(w.lang==='en'){const k=kindOf(mods||[]),P=enPat(w.a,k),out=[];for(const b of BANK)if(b.lang==='en'&&b.a!==w.a&&enPat(b.a,k)===P)out.push(b.a);
+    if(out.length<2&&k==='cho'&&!/ /.test(w.a)){let n=0;for(const d of DICT_EN){if(d!==w.a&&enPat(d,k)===P){out.push(d);if(++n>30)break}}}
+    return out.length?out[Math.floor(Math.random()*out.length)]:null}
   if(w.len>=4||/ /.test(w.a))return null;
   const P=pat(w.a,v),out=[];
   for(const b of BANK){if(b.a!==w.a&&!/ /.test(b.a)&&b.len===w.len&&pat(b.a,v)===P)out.push(b.a)}
@@ -1169,7 +1237,7 @@ function award(pid,alt){
   const now=Date.now();
   const ord=c.correct.length;
   const used=(c.hintN[pid]||0)>0;
-  const pts=(g.settings.mode==='marathon'?1:(used?1:([3,2][ord]??1))*(g.golden?2:1))*(c.len>=LONG?2:1);
+  const pts=(g.settings.mode==='marathon'?1:(used?1:([3,2][ord]??1))*(g.golden?2:1))*(c.long?2:1);
   p.score+=pts;p.delta+=pts;p.streak++;
   const sec=+((now-c.start)/1000).toFixed(1);
   p.st.ok++;p.st.best=Math.max(p.st.best,p.streak);p.st.fast=p.st.fast==null?sec:Math.min(p.st.fast,sec);
@@ -1185,7 +1253,9 @@ function wrongGuess(pid,txt){
   p.st.wrong++;pushFeed({k:'no',who:pid,txt:String(txt).slice(0,30)});broadcast();
 }
 /* 정답창 = 채팅창: 초성이 안 맞는 말은 낙서장 채팅으로 */
-function isTry(c,t,raw){if(!c||!t)return false;if(raw!=null&&!/^[가-힣\s]+$/.test(String(raw).trim())&&!c.w.acc.includes(t))return false;const v=c.mods.includes('vowel');if(c.w.acc.includes(t))return true;return /^[가-힣]+$/.test(t)&&pat(t,v)===pat(c.w.a,v)}
+function isTry(c,t,raw){if(!c||!t)return false;
+  if(c.en){if(c.w.acc.includes(t))return true;const r=String(raw==null?t:raw).trim();if(!/^[a-zA-Z][a-zA-Z\s'\-]*$/.test(r))return false;const k=kindOf(c.mods);return enPat(r,k)===enPat(c.w.a,k)}
+if(raw!=null&&!/^[가-힣\s]+$/.test(String(raw).trim())&&!c.w.acc.includes(t))return false;const v=c.mods.includes('vowel');if(c.w.acc.includes(t))return true;return /^[가-힣]+$/.test(t)&&pat(t,v)===pat(c.w.a,v)}
 function guess(pid,text){
   if(G.settings.mode==='marathon'&&G.phase==='q'&&G.mar){const m=G.mar[pid];if(m&&m.cur&&!isTry(m.cur,norm(text),text))return chat(pid,text);return marGuess(pid,text)}
   const g=G,c=g.cur;
@@ -1194,6 +1264,7 @@ function guess(pid,text){
   if(!isTry(c,t,text))return chat(pid,text);
   const v=c.mods.includes('vowel');
   if(c.w.acc.includes(t))return award(pid);
+  if(c.en){const ws=String(text).toLowerCase().match(/[a-z]+/g)||[];if(ws.length&&ws.every(x=>DICT_EN.has(x)||ALLSET.has(x)))return closeGuess(pid,text);return wrongGuess(pid,String(text).trim())}
   const real=(ALLSET.has(t)||DICT.has(t))&&/^[가-힣]+$/.test(t)&&pat(t,v)===pat(c.w.a,v);
   if(real&&c.len>=4)return award(pid,text);
   if(real)return closeGuess(pid,text);
@@ -1211,7 +1282,7 @@ function maskDesc(txt,a){
   if(t.length<8)return null;if(t.length>90)t=t.slice(0,88)+'…';return t;
 }
 async function fetchDesc(w){
-  if(DESC.has(w.a)||NODESC.includes(w.cat))return;DESC.set(w.a,null);
+  if(w.lang==='en'||DESC.has(w.a)||NODESC.includes(w.cat))return;DESC.set(w.a,null);
   const sfx={movie:[' (영화)',''],drama:[' (드라마)',' (텔레비전 드라마)',''],kpop:[' (음악 그룹)',' (가수)',''],song:[' (노래)',''],star:['',' (배우)',' (가수)'],anime:[' (만화)',' (비디오 게임)','']}[w.cat]||[''];
   for(const s of sfx){
     try{const r=await fetch('https://ko.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent((w.a+s).replace(/ /g,'_')));if(!r.ok)continue;
@@ -1246,7 +1317,7 @@ function hint(pid){
   c.hseq=c.hseq||{};c.htext=c.htext||{};
   if(!c.hseq[pid]){
     let lad=hintLadder(c.w,c.mods);
-    if(c.len<=2&&c.freeT)lad=lad.filter(t=>t!==c.freeT);
+    if(c.freeT)lad=lad.filter(t=>t!==c.freeT);
     if(!lad.length&&DESC.get(c.w.a)&&informative(DESC.get(c.w.a)))lad=['📖 '+DESC.get(c.w.a)];
     const seq=[];
     // 과목이 가려진 문제에서만 과목을 힌트로
@@ -1255,7 +1326,7 @@ function hint(pid){
     // 띄어쓰기가 엉망인 문제에서만 진짜 띄어쓰기 알려주기
     if(c.mods.includes('space')&&/ /.test(c.w.a))seq.push({t:'struct'});
     // 글자 힌트(모음/받침)는 딱 하나만, 내용 힌트 다 쓴 다음에
-    seq.push({t:c.mods.includes('vowel')?'batchim2':(Math.random()<.5?'vowel2':'batchim2')});
+    seq.push({t:c.en?(kindOf(c.mods)==='cho'?(Math.random()<.5?'envow':'enlen'):'enlen'):c.mods.includes('vowel')?'batchim2':(Math.random()<.5?'vowel2':'batchim2')});
     c.hseq[pid]=seq;
   }
   const have=Object.assign({},c.revealed,c.hints[pid]||{});
@@ -1264,9 +1335,12 @@ function hint(pid){
   if((type==='vowel2'||type==='batchim2')&&c.mods.includes('vowel'))type='letter';
   const add=t=>(c.htext[pid]=c.htext[pid]||[]).push(t);
   if(type==='txt')add(nx.v);
+  else if(type==='struct'&&c.en){add(`🧩 Real spacing: ${c.w.a.split(' ').map(x=>x.length).join(' / ')} letters`)}
   else if(type==='struct'){const ps=c.w.a.split(' ');add(`🧩 진짜 띄어쓰기: ${ps.map(x=>x.length).join(' / ')}글자씩 끊어 읽어요`)}
   else if(type==='cat2'){const ex=shuf(BANK.filter(x=>x.cat===c.w.cat&&x.a!==c.w.a&&x.len>=2)).slice(0,2).map(x=>x.a);
     add(ex.length?`🗂️ 같은 과목의 다른 정답 예시: ${ex.join(', ')}`:`🗂️ 과목: ${CATS[c.w.cat].n}`)}
+  else if(type==='envow'){const vs=(c.w.a.toUpperCase().match(/[AEIOU]/g)||[]);add(vs.length?`🔤 Vowels in order: ${vs.join(' · ')}`:'🔤 No vowels at all!')}
+  else if(type==='enlen'){add(`🔢 ${c.w.len} letters${/ /.test(c.w.a)?' ('+c.w.a.split(' ').map(x=>x.replace(/[^a-z]/g,'').length).join(' + ')+')':''}`)}
   else if(type==='vowel'||type==='vowel2'){
     const cand=left.length?left:[...c.syl.keys()];const i=cand[Math.floor(Math.random()*cand.length)];
     add(`🔤 ${i+1}번째 글자의 모음은 「${jung(c.syl[i])}」`);
@@ -1326,7 +1400,7 @@ function rescue(c,now){
   const D=Math.min(c.end-c.start,90000),el=now-c.start;c.pubN=c.pubN||0;
   if(c.pubN===0&&el>=D*.6){
     c.pubN=1;const L=hintLadder(c.w,c.mods).filter(x=>x!==c.freeT);let t=L.find(x=>x.startsWith('💬'))||L.find(x=>x.startsWith('📖'))||L[0];
-    if(!t){const i=0;t=`🔤 첫 글자의 모음은 「${jung(c.syl[i])}」`}
+    if(!t){const i=0;t=c.en?`🔤 Starts with "${c.syl[0]}"`:`🔤 첫 글자의 모음은 「${jung(c.syl[i])}」`}
     c.pub=[t];pushFeed({k:'sys',txt:'📢 다들 어려워해서 힌트 공개!'});dirty=true;
   }else if(c.pubN===1&&el>=D*.8){
     c.pubN=2;const left=[...c.syl.keys()].filter(i=>!(i in c.revealed));
@@ -1509,7 +1583,7 @@ function startSolo(){UI.adv=false;UI.teacher=false;
   loadDict();
   const name=myName();if(!name)return;
   mode='solo';myId='host';newGame('');addPlayer('host',name);ASSETS.host={av:ME.av,snd:ME.snd};ASSETS.bot1={av:randAv()};ASSETS.bot2={av:randAv()};
-  addPlayer('bot1',BOTS[0],true);addPlayer('bot2',BOTS[1],true);
+  addPlayer('bot1',botNames()[0],true);addPlayer('bot2',botNames()[1],true);
   broadcast();
 }
 function fitTyping(){if(innerWidth>860)return;const b=document.querySelector('#game .board');if(!b)return;document.body.classList.add('typing');setTimeout(()=>{const y=b.getBoundingClientRect().top+scrollY-6;scrollTo({top:y,behavior:'smooth'})},250)}
@@ -1623,6 +1697,7 @@ function boardToast(f){
 function judge(ok,f){
   const j=$('#judge');j.className='judge';void j.offsetWidth;
   j.innerHTML=ok==='close'?`<div class="tri"></div><b>아깝다!<small>초성은 맞아요</small></b>`:ok?`<div class="o"></div><b>정답!${f.alt?'<small>4글자 이상은 같은 초성 단어도 인정!</small>':''}</b>`:`<div class="x"></div><b>땡!</b>`;
+  {const bd=document.querySelector('#game .board');if(bd){const r=bd.getBoundingClientRect();j.style.left=(r.left+r.width/2)+'px';j.style.top=(r.top+r.height*.45)+'px'}}
   j.className='judge on '+(ok==='close'?'cl':ok?'ok':'no');clearTimeout(judgeT);judgeT=setTimeout(()=>j.className='judge',1100);
 }
 function boardFx(emo,txt){const b=document.querySelector('#game .board');if(!b)return;const d=document.createElement('div');d.className='bfxpop';d.innerHTML=`<span class="e">${emo}</span><b>${esc(txt)}</b>`;b.appendChild(d);setTimeout(()=>d.remove(),2400)}
@@ -1633,10 +1708,10 @@ function render(){
   // sounds & feed effects
   for(const f of S.feed){if(f.id<=lastFid)continue;
     if(f.k==='ev'&&Date.now()-(f.t||Date.now())<8000){
-      if(f.ev==='allmiss'){setTimeout(()=>SFX.wahwah(),300);setTimeout(()=>say(pick(['아무도 못 맞혔어요','이걸 다 틀리다니','다들 어디 갔어요','에이 이건 너무했다'])),1500);boardFx('😵','아무도 못 맞혔다!')}
-      if(f.ev==='allok'){SFX.fanfare();setTimeout(()=>say(pick(['전원 정답','다들 천재','완벽해요'])),900);boardFx('🎉','전원 정답!')}
+      if(f.ev==='allmiss'){setTimeout(()=>SFX.wahwah(),300);setTimeout(()=>say(pick(['아무도 못 맞혔어요','이걸 다 틀리다니','다들 어디 갔어요','에이 이건 너무했다']),pick(['Nobody got it!','Oh no, everybody missed!','Wow, that was a tough one!'])),1500);boardFx('😵','아무도 못 맞혔다!')}
+      if(f.ev==='allok'){SFX.fanfare();setTimeout(()=>say(pick(['전원 정답','다들 천재','완벽해요']),pick(['Everyone got it!','You are all geniuses!','Perfect!'])),900);boardFx('🎉','전원 정답!')}
     }
-    if(f.k==='ok'&&f.who===myId){const me=S.players.find(p=>p.id===myId);if(me&&me.streak>=3){setTimeout(()=>SFX.combo(me.streak),700);if(me.streak===3||me.streak===5||me.streak%10===0)setTimeout(()=>say(me.streak+'연속'),1400)}}
+    if(f.k==='ok'&&f.who===myId){const me=S.players.find(p=>p.id===myId);if(me&&me.streak>=3){setTimeout(()=>SFX.combo(me.streak),700);if(me.streak===3||me.streak===5||me.streak%10===0)setTimeout(()=>say(me.streak+'연속',me.streak+' in a row!'),1400)}}
     if(f.k==='ok'&&f.ord===1&&!f.mar&&f.who!==myId&&Math.random()<.35)setTimeout(()=>SFX.boing(),300);
     if(f.k==='ok'){if(f.who===myId){SFX.ding();setTimeout(()=>playSnd(myId),520);judge(true,f)}else if(!f.mar){SFX.ding(.09);setTimeout(()=>playSnd(f.who),520);boardToast(f)}else{SFX.ding(.07);setTimeout(()=>playSnd(f.who,.8),450)}}
     if(f.k==='close'&&f.who===myId){SFX.other();judge('close',f);lastWrong={txt:f.txt,t:Date.now(),close:1};$('#ansMsg').innerHTML=`<span class="close">🔺 아깝다! 「${esc(f.txt)}」 초성은 맞는데 정답은 아니에요</span>`;const el=$('#guess');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
@@ -1660,7 +1735,7 @@ function renderLobby(){
   setTimeout(()=>{if(taKeep){const t=$('#customIn');if(t){t.value=taKeep.v;t.focus();t.setSelectionRange(taKeep.s,taKeep.s)}}},0);
   const chip=(on,a,k,v,label)=>`<button class="chip ${on?'on':''}" data-a="${a}" data-k="${k}" data-v="${v}">${label}</button>`;
   $('#lobby').innerHTML=`
-  <header class="bar"><div class="logo"><div class="cells"><span>초</span><span>성</span></div>퀴즈</div><div class="sp"></div><button class="mute ${bgmOn?'':'off'}" data-a="bgm" title="배경음악">🎵</button><button class="mute ${muted?'off':''}" data-a="mute" title="효과음">🔊</button><button class="mute" data-a="bug" title="버그 제보">🛠️</button><button class="btn ghost" data-a="leave">나가기</button></header>
+  <header class="bar">${logoHTML()}<div class="sp"></div><button class="mute ${bgmOn?'':'off'}" data-a="bgm" title="배경음악">🎵</button><button class="mute ${muted?'off':''}" data-a="mute" title="효과음">🔊</button><button class="mute" data-a="bug" title="버그 제보">🛠️</button><button class="btn ghost" data-a="leave">나가기</button></header>
   <div class="lwrap">
     <div class="lcol">
       ${S.solo?'':`<div class="sheet codecard"><div class="k">방 번호</div><div class="code">${[...S.code].map(c=>`<span>${c}</span>`).join('')}</div>${host?'<button class="btn" data-a="copy">초대 링크 복사</button>':'<div class="hand">입장 완료!</div>'}</div>`}
@@ -1680,14 +1755,14 @@ function renderLobby(){
     <div class="lcol"><div class="sheet ${host?'':'ro'}">
       <h3>게임 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>
       <div class="lbl">모드</div>
-      <div class="presets three">${Object.entries(GAMEMODES).map(([k,m])=>`<button class="preset ${s.mode===k?'on':''}" data-a="gmode" data-k="${k}"><b>${m.n}</b>${m.d?`<small>${m.d}</small>`:''}</button>`).join('')}</div>
+      <div class="presets ${s.lang==='en'?'four':'three'}">${Object.entries(gameModes(s.lang)).map(([k,m])=>`<button class="preset ${s.mode===k?'on':''}" data-a="gmode" data-k="${k}"><b>${m.n}</b>${m.d?`<small>${m.d}</small>`:''}</button>`).join('')}</div>
       <div class="lbl">규칙</div>
       <div class="modgrid"><button class="mod rand ${s.randRules?'on':''}" data-a="tog" data-k="randRules"><span class="e">🎲</span><b>랜덤 규칙</b><i class="sw"></i><small>가끔씩만 깜짝 규칙이 나와요${s.rules.length?' (켜 둔 것 중에서)':''}</small></button>${Object.entries(MODS).map(([k,m])=>`<button class="mod ${s.rules.includes(k)?'on':''}" data-a="rule" data-k="${k}"><span class="e">${m.e}</span><b>${m.n}</b><i class="sw"></i><small>${m.d}</small></button>`).join('')}</div>
       ${host?`<button class="disc" data-a="ui" data-k="adv">${UI.adv?'세부 설정 접기 ▴':'세부 설정 ▾'}</button>`:''}
       ${host&&UI.adv?`<div class="advbox">
-      <div class="lbl">과목 ${(()=>{const allK=[...ALLCATS,...((s.custom||[]).length?['custom']:[])],st=!s.cats.length?'none':allK.every(k=>s.cats.includes(k))?'all':(s.cats.length===BASECATS.length&&BASECATS.every(k=>s.cats.includes(k)))?'base':'';
+      <div class="lbl">과목 ${(()=>{const BASECATS=baseCats(s.lang),allK=[...catKeys(s.lang),...((s.custom||[]).length?['custom']:[])],st=!s.cats.length?'none':allK.every(k=>s.cats.includes(k))?'all':(s.cats.length===BASECATS.length&&BASECATS.every(k=>s.cats.includes(k)))?'base':'';
         return `<span class="seg3">${[['none','전체 해제','catNone'],['base','기본','catBase'],['all','전체 선택','catAll']].map(([k,l,a])=>`<button class="${st===k?'on':''}" data-a="${a}">${l}</button>`).join('')}</span>`})()}</div>
-      <div class="chips">${[...ALLCATS,...((s.custom||[]).length?['custom']:[])].map(k=>chip(s.cats.includes(k),'cat',k,'',CATS[k].e+' '+CATS[k].n)).join('')}</div>
+      <div class="chips">${[...catKeys(s.lang),...((s.custom||[]).length?['custom']:[])].map(k=>chip(s.cats.includes(k),'cat',k,'',CATS[k].e+' '+CATS[k].n)).join('')}</div>
       <div class="lbl">단어 난이도</div>
       <div class="chips">${Object.entries(DIFF).map(([k,v])=>chip((s.diff||'normal')===k,'set','diff',k,v.n)).join('')}</div>
       ${mar?'':`<div class="lbl">문제 수</div>
@@ -1714,7 +1789,7 @@ function gridHTML(items,revealed,cls){
   const wob=/\bwob\b/.test(cls||'');
   const g=`<div class="wgrid ${cls}" id="wgrid" style="--cs:${cellSize(items.length)}">${items.map(x=>{
     if(x.sp)return '<div class="cell sp"></div>';
-    if(revealed&&revealed[x.i]!=null)return `<div class="cell rv">${esc(revealed[x.i])}</div>`;
+    if(revealed&&revealed[x.i]!=null){const rv=String(revealed[x.i]);return `<div class="cell rv"${rv.length>1?` style="font-size:calc(var(--cs)*${(0.62/Math.min(rv.length,4)*1.5).toFixed(2)})"`:''}>${esc(rv)}</div>`}
     const wc=wob?' '+WOBS[(x.i*7+items.length*3+(x.c||'').charCodeAt(0))%WOBS.length]:'';
     if(x.b){const k=x.i*7+(x.c||'').charCodeAt(0)+items.length*5,IC=['#2b54a6','#1f1d1a','#c8312b','#2e8a57','#7a3fb0','#d4831a'],IR=['40% 55% 45% 60%','60% 35% 55% 40%','50%','30% 70% 60% 40% / 50% 40% 60% 50%','45% 60% 35% 65% / 60% 45% 55% 40%'],SH=['','','','ink-drip','ink-star','ink-smear'];
       return `<div class="cell bl ${SH[k%SH.length]}${wc}" style="--bd:${(k*0.37)%4}s;--idur:${4+(k%6)}s;--ic:${IC[(k>>1)%IC.length]};--ir:${IR[k%IR.length]};--irot:${(k*37)%360}deg;--ix:${30+(k*13)%40}%;--iy:${30+(k*17)%40}%">${esc(x.c)}</div>`}
@@ -1752,13 +1827,14 @@ function renderGame(){
     renderGame.bk=bk;
     if(S.phase==='q'&&c){
       const cls=[c.mods.includes('mirror')?'mir':'',c.mods.includes('wobble')?'wob':'',c.mods.includes('reverse')?'rvs':'',fresh?'enter':''].join(' ');
-      const rs=c.mods.filter(k=>!(k==='vowel'&&st.mode==='vowel'));
+      const rs=c.mods.filter(k=>!(k==='vowel'&&st.mode==='vowel')&&k!=='init');
       B.innerHTML=((rs.length||c.long)?`<div class="qrules">${c.long?'<span class="qrule long">🎉 긴 문제 보너스 · 점수 2배</span>':''}${rs.map(k=>`<span class="qrule">${LABEL[k].e} ${LABEL[k].n}</span>`).join('')}</div>`:'')+gridHTML(c.items,c.revealed,cls)+`<div class="flashnote" id="flashNote">${c.mods.includes('flash')?'⚡ 잘 보세요!':''}</div>`+((c.free||(c.htext&&c.htext.length)||(c.pubh&&c.pubh.length))?`<div class="hints">${c.free?`<div class="hint free">${esc(c.free)}</div>`:''}${(c.pubh||[]).map(t=>`<div class="hint pub new">📢 ${esc(t)}</div>`).join('')}${(c.htext||[]).map((t,i)=>`<div class="hint ${i===c.htext.length-1?'new':''}">${esc(t)}</div>`).join('')}</div>`:'');
     }else if((S.phase==='reveal'||S.phase==='break'||S.phase==='final')&&c&&c.ans){
       const v=c.mods.includes('vowel');let i=0;
-      const cells=[...c.ans].map(ch=>ch===' '?'<div class="cell sp"></div>':`<div class="cell fl" style="--i:${i++}"><span class="f">${esc(v?jung(ch):cho(ch))}</span><span class="b">${esc(ch)}</span></div>`).join('');
+      const U=unitize(c.ans,kindOf(c.mods||[]));
+      const cells=U.map(x=>x.sp?'<div class="cell sp"></div>':`<div class="cell fl${x.u.length>1?' wide':''}" style="--i:${i++}"><span class="f">${esc(x.c)}</span><span class="b">${esc(x.u)}</span></div>`).join('');
       const w=c.correct[0];
-      B.innerHTML=`<div class="wgrid rev" style="--cs:${cellSize(c.ans.length)}">${cells}</div>
+      B.innerHTML=`<div class="wgrid rev" style="--cs:${cellSize(U.length)}">${cells}</div>
         <div class="winner ${w?'':'none'}">${w?`🥇 <span class="tag" style="--c:${colorOf(w.id)}">${esc(nameOf(w.id))}</span>!`:'아무도 못 맞혔어요'}</div>
         ${S.phase==='reveal'?`<div class="stamp ${w?'':'blue'}">${w?'참<br>잘했어요':'다음엔<br>꼭!'}</div>`:''}`;
     }else B.innerHTML='';
@@ -1941,6 +2017,7 @@ document.addEventListener('click',e=>{
   if(a==='ui'){UI[b.dataset.k]=!UI[b.dataset.k];return renderLobby()}
   if(a==='bgm'){setBgm(!bgmOn);return}
   if(a==='mute'){muted=!muted;syncAudioBtns();return}
+  if(a==='lang'){setLang(b.dataset.l);return}
   if(a==='bug'){$('#bug').classList.add('on');setTimeout(()=>$('#bugTxt').focus(),50);return}
   if(a==='bugNo'){$('#bug').classList.remove('on');return}
   if(a==='bugSend'){sendBug();return}
@@ -1957,17 +2034,17 @@ document.addEventListener('click',e=>{
   const s=G.settings;
   switch(a){
     case 'gmode':{s.mode=b.dataset.k;break}
-    case 'catAll':{s.cats=[...ALLCATS,...((s.custom||[]).length?['custom']:[])];break}
+    case 'catAll':{s.cats=[...catKeys(s.lang),...((s.custom||[]).length?['custom']:[])];break}
     case 'catNone':{s.cats=[];break}
-    case 'catBase':{s.cats=BASECATS.slice();break}
+    case 'catBase':{s.cats=baseCats(s.lang).slice();break}
     case 'cat':{const k=b.dataset.k;if(s.cats.includes(k))s.cats=s.cats.filter(x=>x!==k);else s.cats.push(k);break}
     case 'rule':{const k=b.dataset.k;s.rules=s.rules.includes(k)?s.rules.filter(x=>x!==k):[...s.rules,k];break}
     case 'set':{const k=b.dataset.k;s[k]=(k==='time'||k==='qn')?+b.dataset.v:b.dataset.v;break}
     case 'tog':{s[b.dataset.k]=!s[b.dataset.k];break}
-    case 'addBot':{if(mode!=='solo')return;const used=new Set(G.order.map(id=>G.players[id].name));const nm=BOTS.find(n=>!used.has(n))||('로봇'+rnd(10,99));const bid='bot'+Date.now();addPlayer(bid,nm,true);ASSETS[bid]={av:randAv()};break}
+    case 'addBot':{if(mode!=='solo')return;const used=new Set(G.order.map(id=>G.players[id].name));const nm=botNames().find(n=>!used.has(n))||((LANG==='en'?'Bot':'로봇')+rnd(10,99));const bid='bot'+Date.now();addPlayer(bid,nm,true);ASSETS[bid]={av:randAv()};break}
     case 'custom':{const list=[...new Set($('#customIn').value.split(/[,\n]/).map(x=>x.trim().replace(/\s+/g,' ')).filter(x=>/^[가-힣 ]+$/.test(x)&&x.replace(/ /g,'').length>=2))].slice(0,300);
       s.custom=list;setCustom(list);try{localStorage.setItem('cs_custom',JSON.stringify(list))}catch(e){}
-      if(list.length&&!s.cats.includes('custom'))s.cats.push('custom');if(!list.length)s.cats=s.cats.filter(x=>x!=='custom');if(!s.cats.length)s.cats=ALLCATS.slice();
+      if(list.length&&!s.cats.includes('custom'))s.cats.push('custom');if(!list.length)s.cats=s.cats.filter(x=>x!=='custom');if(!s.cats.length)s.cats=catKeys(s.lang).slice();
       toast(list.length?`우리만의 문제 ${list.length}개 저장!`:'우리만의 문제를 비웠어요');break}
     case 'kick':removePlayer(b.dataset.id);break;
     case 'start':if(!s.cats.length){UI.adv=true;toast('과목을 하나 이상 골라주세요');renderLobby();return}return startGame();
@@ -2011,7 +2088,112 @@ function useInvite(){
   for(let i=0;i<12;i++){const d=document.createElement('div');d.className='bt';const s=22+Math.random()*34;
     d.style.cssText=`left:${Math.random()*95}%;top:${Math.random()*90}%;width:${s}px;height:${s}px;font-size:${s*.55}px;background:${C[i%C.length]};--r:${(Math.random()*40-20).toFixed(0)}deg;animation-duration:${(5+Math.random()*6).toFixed(1)}s;animation-delay:-${(Math.random()*6).toFixed(1)}s`;
     d.textContent=J[Math.floor(Math.random()*J.length)];b.appendChild(d)}})();
+/* ================= ENGLISH UI (translates Korean UI text in place) ================= */
+const I18N_EXACT={
+'방 만들기':'Create Room','입장':'Join','혼자 연습':'Solo Practice','이름':'Name','이름을 쓰세요':'Your name','📷 사진':'📷 Photo','🎲 이모지':'🎲 Emoji',
+'🎙️ 시그니처 사운드 녹음':'🎙️ Record signature sound','🎙️ 시그니처 사운드 다시 녹음':'🎙️ Re-record sound','이모지 바꾸기':'Change emoji','들어보기':'Play','지우기':'Delete',
+'배경음악':'Music','효과음':'Sound effects','버그 제보':'Report a bug','나가기':'Leave','퀴즈':'QUIZ','초성퀴즈 시간':'Quiz time',
+'참가자':'Players','채점 기준':'Scoring','게임 설정':'Game Settings','모드':'Mode','규칙':'Rules','과목':'Topics','세부 설정 ▾':'More settings ▾','세부 설정 접기 ▴':'Hide settings ▴','세부 설정':'More settings','세부 설정 접기':'Hide settings',
+'단어 난이도':'Word level','문제 수':'Questions','제한 시간':'Time limit','골든벨':'Golden Bell','선생님 모드':'Teacher mode','우리만의 문제':'Our own words',
+'로봇 추가':'🤖 Add bot','🤖 로봇 추가':'🤖 Add bot','시작!':'Start!','방 번호':'Room code','초대 링크 복사':'Copy invite link','방장':'Host','로봇':'Bot','🤖 로봇':'🤖 Bot','(나)':'(me)',
+'쉬움':'Easy','보통':'Normal','어려움':'Hard','전체 해제':'None','기본':'Basic','전체 선택':'All',
+'랜덤 규칙':'Random rules','가끔씩만 깜짝 규칙이 나와요':'Surprise rules pop up now and then',
+'띄어쓰기 지옥':'Space Chaos','순간 포착':'Flash','거꾸로':'Backwards','잉크 얼룩':'Ink Blots','점점 공개':'Slow Reveal','과목 비공개':'Secret Topic','거울':'Mirror','흔들흔들':'Wiggle',
+'띄어쓰기를 다 없애거나 엉뚱한 곳에 넣어요':'Spaces vanish or show up in odd places','초성이 처음 3초만 보이고, 가끔 깜빡 보여요':'Letters show for 3 seconds, then only blink',
+'초성이 끝에서부터 나와요':'Letters are shown in reverse','초성 몇 칸이 얼룩으로 가려져요':'Some letters are hidden by ink','시간이 지나면 정답 글자가 한 칸씩 드러나요':'Answer letters appear one by one over time',
+'무슨 과목 문제인지 안 알려줘요':'The topic is kept secret','글자가 좌우로 뒤집혀요':'Letters are mirrored','글자가 춤을 춰요':'Letters dance around',
+'띄어쓰기 없음':'No spaces','엉뚱한 띄어쓰기':'Odd spaces','모음 퀴즈':'Vowels Only',
+'틀려도 무감점':'No penalty for wrong answers','골든벨 교시는 점수 2배':'Golden Bell round: double points','🎉 8글자 이상 긴 문제도 점수 2배':'🎉 Long answers: double points',
+'맞힐 때마다 1점 · 긴 문제 2점':'1 pt per answer · long ones 2 pts','찬스는 한 판에 3번까지':'Up to 3 hints per game',
+'1등':'1st','2등':'2nd','3등부터':'3rd+','출석부':'Scores','총점':'Total','나':'me','낙서장':'Chat','정답도 채팅도 여기에!':'Answers and chat go here!','메시지 입력…':'Type a message…','보내기':'Send',
+'찬스':'Hint','스킵':'Skip','다음 ▶':'Next ▶','스킵 ➡️':'Skip ➡️','과목: 비공개 🙈':'Topic: secret 🙈',
+'마라톤 레이스':'Marathon Race','🏁 마라톤 레이스':'🏁 Marathon Race','곧 시작해요…':'Starting soon…','마라톤':'Marathon','5분 동안 많이 맞히기':'Answer as many as you can in 5 minutes',
+'오늘의 규칙':"Today's rules",'정석 초성퀴즈':'Classic','마지막 교시':'Final round','아무도 못 맞혔어요':'Nobody got it','다 같이 땡!':'Everyone missed!','🎉 전원 정답!':'🎉 Everyone got it!',
+'🎉 긴 문제 보너스 · 점수 2배':'🎉 Long answer bonus · double points','← 끝 글자부터 거꾸로 읽어요':'← Read it backwards','→ 이쪽으로 읽어요':'→ Read this way','🪞 거울에 비친 글자':'🪞 Mirror writing',
+'⚡ 잘 보세요!':'⚡ Watch closely!','참<br>잘했어요':'Great<br>job!','다음엔<br>꼭!':'Next<br>time!','성 적 표':'REPORT CARD','다시 하기':'Play again','계속 하기':'Continue',
+'정말 나갈까요?':'Leave the game?','취소':'Cancel','🛠️ 버그 제보':'🛠️ Report a bug','쉬는 시간':'Break time','등수':'Rank','이름 ':'Name ',
+'용감한 도전상':'Bravest Guesser','오답을 제일 많이 씀':'Most wrong guesses','찬스왕':'Hint King','찬스를 제일 많이 씀':'Used the most hints','번개손상':'Lightning Hands','가장 빨리 맞힘':'Fastest answer',
+'개근상':'Perfect Attendance','최장 연속 정답':'Longest streak','다독상':'Top Reader','가장 많이 맞힘':'Most correct',
+'방장이 시작하길 기다리는 중…':'Waiting for the host to start…','두 명부터 시작할 수 있어요':'Needs at least 2 players','방장만 바꿀 수 있어요':'Only the host can change this',
+'초성은 맞아요':'Letters match','아깝다!':'So close!','땡!':'Nope!','정답!':'Correct!','찬스 사용!':'used a hint!','💡 찬스 사용!':'💡 used a hint!','🔑 치트키 사용!':'🔑 used a cheat!','🏃 한 문제 통과!':'🏃 solved one!',
+'📢 다들 어려워해서 힌트 공개!':'📢 Tough one! Here is a hint','📢 한 글자 더 공개!':'📢 One more letter revealed!','😵 아무도 못 맞혔다!':'😵 Nobody got it!','🤫 (정답 스포 방지!)':'🤫 (spoiler hidden!)',
+'다른 친구들을 기다리는 중…':'Waiting for the others…','예: 우리집 고양이, 금요일 회식, 제주도 여행':'e.g. my cat, friday dinner, beach trip','쉼표나 줄바꿈으로 구분 · 한글만':'Separate with commas or new lines',
+'저장':'Save','빼기':'Remove','과목을 하나 이상 골라 주세요':'Pick at least one topic','⚠️ 과목을 하나 이상 골라 주세요':'⚠️ Pick at least one topic',
+'이상한 점을 적어주세요. 게임 상황(모드·문제 번호·기기)은 자동으로 같이 보내져요.':'Tell us what went wrong. Game info (mode, question, device) is attached automatically.',
+'예) 정답을 맞게 쳤는데 땡이 떴어요 / 방에 못 들어가요':'e.g. I typed the right answer but it said wrong / I can\'t join the room',
+'한 명 맞힐 때까지':'Until someone gets it','찰칵':'Snap','연결 끊김':'Disconnected','퇴장':'Left',
+'우리만의 문제를 비웠어요':'Cleared your own words','초대 링크를 복사했어요':'Invite link copied','제보 고마워요! 🛠️':'Thanks for the report! 🛠️','내용을 적어주세요':'Please write something',
+'이름을 먼저 써 주세요':'Enter your name first','방 번호 4자리를 입력해 주세요':'Enter the 4-digit room code','방에 들어가는 중…':'Joining…','방을 여는 중…':'Opening room…',
+'방이 꽉 찼어요':'The room is full','방장과 연결이 끊겼어요':'Lost connection to the host','방을 닫았어요':'Room closed','다시 연결해 볼게요':'Reconnecting…','방에 다시 연결하지 못했어요':'Could not reconnect',
+'방을 이어받지 못했어요':'Could not take over the room','다른 사람이 방장을 이어받았어요 · 다시 들어갈게요':'Someone else became host · rejoining',
+'연결 중이에요… 조금만 기다려 주세요':'Connecting… please wait','방에 연결하지 못했어요 · 방장 화면이 켜져 있는지 확인해 주세요':'Could not connect · make sure the host screen is open',
+'그 번호의 방을 찾을 수 없어요 · 방 번호를 다시 확인해 주세요':'No room with that code · check it again','연결 서버에 접속하지 못했어요 · 잠시 후 다시 시도해 주세요':'Could not reach the server · try again soon',
+'마이크를 쓸 수 없어요':'Microphone not available','이 브라우저는 녹음을 지원하지 않아요':'This browser cannot record','시그니처 사운드 완성! 맞힐 때마다 나와요':'Signature sound saved! It plays when you answer right',
+'저장 공간이 부족해요':'Not enough storage','이름을 쓰고 엔터를 누르면 바로 들어가요':'Type your name and press Enter to join','입장 완료!':'Joined!',
+'치트키: 글자 하나 바로 공개 (맞히면 1점)':'Cheat: reveal one letter now (1 pt if you get it)','1등!':'1st!','추월 성공! 🏃💨':'You passed someone! 🏃💨','1등 탈환! 👑':'Back in 1st! 👑',
+'녹음 중':'Recording','👩‍🏫 선생님 모드 ▾':'👩‍🏫 Teacher mode ▾','👩‍🏫 선생님 모드 ▴':'👩‍🏫 Teacher mode ▴','스킵함':'Skipped','😵 다 같이 땡!':'😵 Everyone missed!','성적표':'Report Card','점수':'Score','정답':'Correct','평어':'Grade','수':'A','우':'B','미':'C','양':'D','가':'F','참':'Great','잘했어요':'job!','다음엔':'Next','꼭!':'time!','최종 순위':'Final ranking','상장':'Awards','내 순위':'My rank','오류 로그:':'Error log:','직전 문제 정답:':'Last answer:','⭕':'⭕','➡️ 스킵':'➡️ skipped','과목: ':'Topic: ','과목:':'Topic:',
+};
+const I18N_SUB=[
+['🔑 한 글자','🔑 Letter'],['내 순위','My rank'],['개근상','Perfect Attendance'],['번개손상','Lightning Hands'],['찬스왕','Hint King'],['용감한 도전상','Bravest Guesser'],['다독상','Top Reader'],['💡 찬스','💡 Hint'],['정답은','Answer:'],['연속 정답 중!','in a row!'],['🔥 ','🔥 '],['님이 새 방장!',' is the new host!'],['방장이 나갔어요 · ','Host left · '],
+['이(가) 나를 추월했어요! 😤',' passed you! 😤'],['번 방에 초대받았어요',': you are invited to this room'],['교시 끝 · 다음은','round over · next:'],['초 뒤 다음 교시','s until next round'],
+['골든벨 교시 · 모든 점수 2배','Golden Bell round · double points'],['🔔 ','🔔 '],['찬스 쓰면 1점 · 한 판에','Using a hint = 1 pt · up to'],['한 글자 공개 치트키 · 한 판에','one-letter cheat · up to'],
+['번까지',' per game'],['단어가','There are only'],['개라',' words, so only'],['문제만 나와요 (안 겹치게)',' questions (no repeats)'],
+['아무도 못 맞힘:','Nobody got:'],['교시 시작','Round start'],['마라톤 시작','Marathon start'],['── ','── '],
+['정답!','correct!'],['맞혔어요','got it'],['아니에요','is not it'],['다시 써 보세요','try again'],['초성은 맞는데 정답은 아니에요','is a real word, but not the answer'],
+['1등으로 정답!','You were 1st!'],['다른 친구들을 기다리는 중…','waiting for others…'],['먼저 맞히는 사람이 가져가요 · 모르겠으면 스킵','First correct answer wins · skip if stuck'],
+['스킵했어요 · 모두 스킵하면 정답을 보여줘요','Skipped · the answer shows when everyone skips'],['🌫️ ','🌫️ '],['📖 뜻: ','📖 '],
+['마지막 교시 점수 2배','final round double points'],['과목: ','Topic: '],['난이도','Level'],
+];
+const I18N_RE=[
+[/(\d+)교시 · (\d+)\/(\d+)번/g,'Round $1 · $2/$3'],[/마라톤 · (\d+)번째/g,'Marathon · #$1'],[/(\d+)교시 · (\d+)문제/g,'$1 rounds · $2 questions'],[/(\d+)교시/g,'Round $1'],
+[/(\d+)번째/g,'#$1'],[/(\d+)등으로 정답! \+(\d+)/g,'Correct ($1st)! +$2'],[/(\d+)등 정답!/g,'#$1 correct!'],[/(\d+)등/g,'#$1'],[/(\d+)위/g,'#$1'],
+[/(\d+)명/g,'$1'],[/(\d+)문제/g,'$1 Qs'],[/(\d+)초/g,'$1s'],[/(\d+)점/g,'$1 pts'],[/(\d+)연속/g,'$1 in a row'],[/(\d+)번/g,'$1'],[/(\d+)분/g,'$1 min'],
+];
+const I18N_ORIG=new WeakMap();
+I18N_SUB.sort((x,y)=>y[0].length-x[0].length);
+const I18N_PRE=[[/(\d+)교시 시작/g,'Round $1 start'],[/(\d+)초 뒤 다음 교시/g,'Next round in $1s'],[/(\d+)교시 끝 · 다음은/g,'Round $1 over · next:']];
+function trStr(s){
+  if(!s||!/[가-힣]/.test(s))return s;
+  const t=s.trim();if(I18N_EXACT[t]!=null)return s.replace(t,I18N_EXACT[t]);
+  let o=s;for(const [re,b] of I18N_PRE)o=o.replace(re,b);
+  for(const [a,b] of I18N_SUB)if(o.includes(a))o=o.split(a).join(b);
+  for(const [re,b] of I18N_RE)o=o.replace(re,b);
+  return o;
+}
+function trNode(n){
+  if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))return;const v=n.nodeValue;if(!/[가-힣]/.test(v))return;
+    if(n.parentElement&&n.parentElement.closest('.chat,.tag,.hint,.qcard,.uword'))return;
+    const o=trStr(v);if(o!==v){if(!I18N_ORIG.has(n))I18N_ORIG.set(n,v);n.nodeValue=o}return}
+  if(n.nodeType!==1)return;
+  for(const at of ['placeholder','title']){const v=n.getAttribute&&n.getAttribute(at);if(v&&/[가-힣]/.test(v)){n.dataset['ko'+at]=v;n.setAttribute(at,trStr(v))}}
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let x;
+  while((x=w.nextNode())){if(x.nodeType===3)trNode(x);else for(const at of ['placeholder','title']){const v=x.getAttribute(at);if(v&&/[가-힣]/.test(v)){x.dataset['ko'+at]=v;x.setAttribute(at,trStr(v))}}}
+}
+let I18N_OBS=null;
+function applyLang(){
+  document.documentElement.lang=LANG;
+  document.body.classList.toggle('en',LANG==='en');
+  // 제목
+  const T=LANG==='en'?{cells:['V','W','L'],q:'DRP'}:{cells:['초','성'],q:'퀴즈'};
+  document.querySelectorAll('.ttl').forEach(e=>{e.innerHTML=T.cells.map(c=>`<span class="c">${c}</span>`).join('')+`<span class="q">${T.q}</span>`});
+  document.querySelectorAll('.sp-cells').forEach(e=>{e.innerHTML=T.cells.map(c=>`<span>${c}</span>`).join('')});
+  document.querySelectorAll('.sp-quiz').forEach(e=>e.textContent=T.q);
+  document.querySelectorAll('.logo').forEach(e=>{const c=e.querySelector('.cells');if(c)c.innerHTML=T.cells.map(x=>`<span>${x}</span>`).join('');const tn=[...e.childNodes].find(x=>x.nodeType===3);if(tn)tn.nodeValue=T.q==='DRP'?'DRP':'퀴즈'});
+  document.querySelectorAll('.langseg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+  relabelTiles();
+  if(LANG==='en'){trNode(document.body);if(!I18N_OBS){I18N_OBS=new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode);if(m.type==='attributes')trNode(m.target)}});I18N_OBS.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title']})}}
+  else{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let x;while((x=w.nextNode())){if(x.nodeType===3){if(I18N_ORIG.has(x))x.nodeValue=I18N_ORIG.get(x)}else for(const at of ['placeholder','title'])if(x.dataset&&x.dataset['ko'+at])x.setAttribute(at,x.dataset['ko'+at])}}
+}
+function relabelTiles(){
+  const KO='ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ',EN='BCDFGHKLMNPRSTVWZ',J=LANG==='en'?EN:KO;
+  document.querySelectorAll('#bfx .bt,#floaters .fi span,#floaters .fi').forEach(d=>{if(d.children.length)return;d.textContent=J[Math.floor(Math.random()*J.length)]});
+}
+function setLang(l){LANG=l;try{localStorage.setItem('cs_lang',l)}catch(e){}
+  if(typeof isHost==='function'&&isHost()&&G&&G.phase==='lobby'&&G.settings.lang!==l){const s=G.settings;s.lang=l;s.cats=baseCats(l).slice();if(!gameModes(l)[s.mode])s.mode='classic';G.used=new Set();broadcast()}
+  applyLang();if(typeof render==='function'&&S)render()}
+
 playTrack('lobby');
+applyLang();
 try{ensureAC();if(AC&&AC.state==='running'){const sp=$('#splash');}}catch(e){}
 /* ---------- home fx ---------- */
 (function(){
@@ -2032,7 +2214,7 @@ try{ensureAC();if(AC&&AC.state==='running'){const sp=$('#splash');}}catch(e){}
   setInterval(()=>{
     if(!$('#home').classList.contains('on'))return;
     const t=tiles[Math.floor(Math.random()*tiles.length)];
-    t.full=!t.full;t.el.textContent=t.full?syl(t.ci):CHO[t.ci];
+    t.full=!t.full;if(LANG==='en'){const L='BCDFGHKLMNPRSTVWZ'[t.ci%17];t.el.textContent=t.full?L+'AEIOU'[(t.ci+Math.floor(Math.random()*5))%5]:L}else t.el.textContent=t.full?syl(t.ci):CHO[t.ci];
     t.el.classList.remove('pop');void t.el.offsetWidth;t.el.classList.add('pop');
   },420);
   addEventListener('pointermove',e=>{
