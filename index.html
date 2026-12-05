@@ -675,7 +675,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
     </div>
     <aside class="right">
       <div class="sheet"><h3>출석부</h3><div id="gScore"></div></div>
-      <div class="sheet feedbox"><h3>낙서장</h3><div id="gFeed"></div><div class="chatrow"><input id="chatIn" maxlength="60" placeholder="한마디 하기…" autocomplete="off"><button class="btn" data-a="chat">↵</button></div></div>
+      <div class="sheet feedbox"><h3>낙서장</h3><div id="gFeed"></div></div>
     </aside>
   </main>
 </section>
@@ -761,7 +761,7 @@ function defKind(d){if(!d)return null;let t=d.replace(/[.…]+$/,'').trim();
 function freeHint(c){if(c.len>2)return null;if(c.freeT===undefined){const l=hintLadder(c.w);c.freeT=l[0]||(DESC.get(c.w.a)?'📖 '+DESC.get(c.w.a):null)}return c.freeT}
 function hintLadder(w){
   const H=HINTS[w.cat+':'+w.a];
-  if(H&&H.length){const kind=H.filter(x=>x[0]==='kind'),tr=shuf(H.filter(x=>x[0]==='triv')),df=H.filter(x=>x[0]==='def');
+  if(H&&H.length){const kind=H.filter(x=>x[0]==='kind'&&!CATS[w.cat].n.includes(x[1])),tr=shuf(H.filter(x=>x[0]==='triv')),df=H.filter(x=>x[0]==='def');
     const d=defOf(w);
     return [...kind.map(x=>'🌫️ '+x[1]),...tr.map(x=>'💬 '+x[1]),...df.map(x=>'📖 '+x[1]),...(d&&!df.length?['📖 뜻: '+d]:[])]}
   const d=defOf(w);
@@ -1070,10 +1070,14 @@ function wrongGuess(pid,txt){
   const p=G.players[pid];if(!p)return;
   p.st.wrong++;pushFeed({k:'no',who:pid,txt:String(txt).slice(0,30)});broadcast();
 }
+/* 정답창 = 채팅창: 초성이 안 맞는 말은 낙서장 채팅으로 */
+function isTry(c,t){if(!c||!t)return false;const v=c.mods.includes('vowel');if(c.w.acc.includes(t))return true;return /^[가-힣]+$/.test(t)&&pat(t,v)===pat(c.w.a,v)}
 function guess(pid,text){
-  if(G.settings.mode==='marathon'&&G.phase==='q'&&G.mar)return marGuess(pid,text);
-  const g=G,c=g.cur;if(g.phase!=='q'||!c||c.cmap[pid])return;
+  if(G.settings.mode==='marathon'&&G.phase==='q'&&G.mar){const m=G.mar[pid];if(m&&m.cur&&!isTry(m.cur,norm(text)))return chat(pid,text);return marGuess(pid,text)}
+  const g=G,c=g.cur;
+  if(g.phase!=='q'||!c||c.cmap[pid])return chat(pid,text);
   const t=norm(text);if(!t)return;
+  if(!isTry(c,t))return chat(pid,text);
   const v=c.mods.includes('vowel');
   if(c.w.acc.includes(t))return award(pid);
   const real=(ALLSET.has(t)||DICT.has(t))&&/^[가-힣]+$/.test(t)&&pat(t,v)===pat(c.w.a,v);
@@ -1167,7 +1171,9 @@ function hint(pid){
 function chat(pid,txt){
   const p=G.players[pid];txt=String(txt||'').trim().slice(0,60);if(!p||!txt)return;
   const c=G.cur;let spoil=false;
-  if(G.phase==='q'&&c){const n=norm(txt);spoil=c.w.acc.some(a=>a&&n.includes(a))}
+  const n=norm(txt);
+  if(G.phase==='q'&&c)spoil=c.w.acc.some(a=>a&&n.includes(a));
+  if(G.mar)for(const k in G.mar){const mc=G.mar[k]&&G.mar[k].cur;if(mc&&mc.w.acc.some(a=>a&&n.includes(a)))spoil=true}
   pushFeed({k:'chat',who:pid,txt:spoil?'🤫 (정답 스포 방지!)':txt});broadcast();
 }
 function skip(pid){
@@ -1631,16 +1637,17 @@ function renderGame(){
   {
     const done=c&&c.cmap&&c.cmap[myId];
     const can=S.phase==='q'&&!done&&me;
-    const wasDis=inp.disabled;inp.disabled=!can;if(wasDis&&can)focusGuess();document.querySelector('[data-a="send"]').disabled=!can;
+    const wasDis=inp.disabled;inp.disabled=!me;if(wasDis&&can)focusGuess();const sb=document.querySelector('[data-a="send"]');sb.disabled=!me;sb.textContent=can?'제출':'전송';
+    inp.placeholder=can?'정답 또는 한마디':'한마디 하기…';
     const sk=c&&c.skips&&c.skips[myId];const kb=$('#skipBtn');kb.disabled=!can||sk;kb.textContent=st.mode==='marathon'?'스킵 ➡️':sk?'스킵함':'스킵';if(st.mode==='marathon')kb.disabled=!(S.phase==='q'&&me);
-    const hb=$('#hintBtn');hb.disabled=!can;hb.textContent=`💡 찬스 ${S.hleft}/${S.hlim}`;hb.disabled=!can||!(S.hleft>0);
+    const hb=$('#hintBtn');hb.textContent=`💡 찬스 ${S.hleft}/${S.hlim}`;hb.disabled=!can||!(S.hleft>0);
     if(st.mode==='marathon'){hb.disabled=!(S.phase==='q'&&me)||!(S.hleft>0)}
     const cb=$('#cheatBtn');cb.textContent=`🔑 한 글자 ${S.cleft}/${S.clim}`;cb.title='치트키: 글자 하나 바로 공개 (맞히면 1점)';cb.disabled=!(S.phase==='q'&&me&&(st.mode==='marathon'||!done))||!(S.cleft>0);
     if(S.phase==='q'){
       if(done){const r=c.correct.find(x=>x.id===myId);msg.innerHTML=`<span class="yes">⭕ ${c.timed?c.cmap[myId]+'등으로 ':''}정답! +${r?r.pts:0}</span>${c.timed?' 다른 친구들을 기다리는 중…':''}`}
       else if(sk)msg.textContent='스킵했어요 · 모두 스킵하면 정답을 보여줘요';
       else if(lastWrong&&Date.now()-lastWrong.t<2600)msg.innerHTML=lastWrong.close?`<span class="close">🔺 아깝다! 「${esc(lastWrong.txt)}」 초성은 맞는데 정답은 아니에요</span>`:`<span class="nope">❌ 땡! 「${esc(lastWrong.txt)}」 아니에요</span> 다시 써 보세요`;
-      else msg.innerHTML=st.mode==='marathon'?(S.mprev?`직전 문제 정답: <b class="pa ${S.mprev.ok?'ok':''}">${esc(S.mprev.a)}</b> ${S.mprev.ok?'⭕':'➡️ 스킵'}`:'각자 다른 문제를 풀어요 · 모르면 스킵!'):me&&me.streak>=2?`🔥 ${me.streak}연속 정답 중!`:(c&&!c.timed?'먼저 맞히는 사람이 가져가요 · 모르겠으면 스킵':'엔터로 제출 · 띄어쓰기는 상관없어요');
+      else msg.innerHTML=st.mode==='marathon'?(S.mprev?`직전 문제 정답: <b class="pa ${S.mprev.ok?'ok':''}">${esc(S.mprev.a)}</b> ${S.mprev.ok?'⭕':'➡️ 스킵'}`:'각자 다른 문제를 풀어요 · 모르면 스킵!'):me&&me.streak>=2?`🔥 ${me.streak}연속 정답 중!`:(c&&!c.timed?'먼저 맞히는 사람이 가져가요 · 모르겠으면 스킵':'초성이 맞으면 정답 도전, 아니면 낙서장에 채팅으로 가요');
     }else if(S.phase==='reveal')msg.textContent=`정답은 "${c?c.ans:''}"`;
     else msg.textContent='';
   }
