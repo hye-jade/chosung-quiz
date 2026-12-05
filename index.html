@@ -1721,7 +1721,7 @@ function renderGame(){
       if(done){const r=c.correct.find(x=>x.id===myId);msg.innerHTML=`<span class="yes">⭕ ${c.timed?c.cmap[myId]+'등으로 ':''}정답! +${r?r.pts:0}</span>${c.timed?' 다른 친구들을 기다리는 중…':''}`}
       else if(sk)msg.textContent='스킵했어요 · 모두 스킵하면 정답을 보여줘요';
       else if(lastWrong&&Date.now()-lastWrong.t<2600)msg.innerHTML=lastWrong.close?`<span class="close">🔺 아깝다! 「${esc(lastWrong.txt)}」 초성은 맞는데 정답은 아니에요</span>`:`<span class="nope">❌ 땡! 「${esc(lastWrong.txt)}」 아니에요</span> 다시 써 보세요`;
-      else msg.innerHTML=st.mode==='marathon'?(S.mprev?`직전 문제 정답: <b class="pa ${S.mprev.ok?'ok':''}">${esc(S.mprev.a)}</b> ${S.mprev.ok?'⭕':'➡️ 스킵'}`:''):me&&me.streak>=2?`🔥 ${me.streak}연속 정답 중!`:(c&&!c.timed?'먼저 맞히는 사람이 가져가요 · 모르겠으면 스킵':'초성이 맞으면 정답으로, 아니면 그냥 채팅으로 올라가요');
+      else msg.innerHTML=st.mode==='marathon'?(S.mprev?`직전 문제 정답: <b class="pa ${S.mprev.ok?'ok':''}">${esc(S.mprev.a)}</b> ${S.mprev.ok?'⭕':'➡️ 스킵'}`:''):me&&me.streak>=2?`🔥 ${me.streak}연속 정답 중!`:(c&&!c.timed?'먼저 맞히는 사람이 가져가요 · 모르겠으면 스킵':'');
     }else if(S.phase==='reveal')msg.textContent=`정답은 "${c?c.ans:''}"`;
     else msg.textContent='';
   }
