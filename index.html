@@ -453,6 +453,50 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 #game .track{background:repeating-linear-gradient(90deg,rgba(255,255,255,.85) 0 14px,rgba(255,255,255,.55) 14px 28px)}
 @media (max-width:860px){#game .board{background-image:radial-gradient(ellipse 70% 55% at 50% 55%,rgba(255,255,255,.7),transparent 70%),linear-gradient(var(--gl) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--gl) 1.5px,transparent 1.5px);background-size:auto,22px 22px,22px 22px}}
 .shead{display:grid;grid-template-columns:22px 1fr auto;font-size:11px;font-weight:700;color:var(--ink2);padding-bottom:2px;border-bottom:1.5px solid var(--grid-soft)}
+/* ---------- compact mobile ---------- */
+@media (max-width:600px){
+  .gwrap{gap:12px;padding:10px 10px 18px}
+  .left,.right{gap:12px}
+  #game .sheet{padding:10px 12px}
+  #game .sheet:not(.board):before{width:64px;height:18px;top:-8px;margin-left:-32px}
+  .board{min-height:0}
+  .boardHead{padding-left:22px;gap:6px}
+  .qhead{gap:8px}
+  .qbadge{width:34px;height:34px;font-size:13px;border-width:2px}
+  .cattag{font-size:13px;min-height:28px;padding:0 8px}
+  .pencil{width:120px;height:18px}.ptip,.pbody,.pferrule,.peraser,.ptip:before{height:18px}
+  .ptip{width:20px}.ptip:before{width:8px}.pferrule,.peraser{width:10px}
+  .pbody{width:calc(var(--p) * (100% - 40px))}
+  .tnum{font-size:22px;min-width:30px}
+  .gboard{padding:12px 4px 10px 22px;gap:8px;--cmax:13vw}
+  .board{--cmax:13vw}
+  .wgrid{row-gap:6px}
+  .hint{font-size:13px;padding:4px 10px}
+  .winner{font-size:20px}
+  .stamp{width:68px;height:68px;font-size:12px;border-width:3px}
+  .answer{padding:10px 12px}
+  #guess{font-size:18px}
+  .ansmsg{font-size:12.5px;min-height:16px;margin-top:4px}
+  #ansOnline{gap:6px}
+  #ansOnline .btn{font-size:13px;padding:6px 4px}
+  .sheet h3{font-size:16px;margin-bottom:6px}
+  .feedbox{max-height:170px}
+  #gFeed{font-size:13px;min-height:40px}
+  .chatrow{margin-top:6px;padding-top:6px}
+  .chatrow input{padding:5px 10px;font-size:13px}
+  #gScore{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  #gScore .shead{display:none}
+  .srow{grid-template-columns:16px 1fr auto;gap:5px;padding:4px 0;font-size:13px}
+  .srow .sc{font-size:17px}
+  .srow .nm em{display:none}
+  .srow .tag .av{--s:16px !important;width:16px;height:16px;font-size:10px}
+  .srow .streak{font-size:10px;padding:0 4px}
+  .race{padding:8px 10px}
+  .rhead b{font-size:15px}
+  .lane{padding:2px 4px}
+  .track{height:26px}.runner .rb{width:22px;height:22px;font-size:12px}
+  #game .bar{padding:6px 10px}
+}
 /* ---------- final ---------- */
 #final{position:fixed;inset:0;background:rgba(31,29,26,.55);display:none;place-items:center;z-index:50;padding:18px;overflow:auto}
 #final.on{display:grid}
@@ -1344,7 +1388,7 @@ function renderLobby(){
   </div>`;
 }
 
-function cellSize(n){const per=Math.min(n,10);const px=Math.min(92,Math.floor(660/per));return `min(${px}px, calc((100vw - 80px) / ${per}), 17vw)`}
+function cellSize(n){const per=Math.min(n,10);const px=Math.min(92,Math.floor(660/per));return `min(${px}px, calc((100vw - 80px) / ${per}), var(--cmax,17vw))`}
 function gridHTML(items,revealed,cls){
   return `<div class="wgrid ${cls}" id="wgrid" style="--cs:${cellSize(items.length)}">${items.map(x=>{
     if(x.sp)return '<div class="cell sp"></div>';
