@@ -168,7 +168,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 .pts.one{grid-template-columns:1fr}
 .plist{margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.8}
 .mod i{font-size:11px}
-.mod.rand{border-color:var(--red);grid-column:1/-1}.mod.rand.on{background:var(--marker)}
+.mod.rand{grid-column:1/-1}
 .timer.until .pencil{display:none}
 .timer.idle{visibility:hidden}
 .srow .nm em{font-style:normal}
@@ -497,6 +497,15 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
   .track{height:26px}.runner .rb{width:22px;height:22px;font-size:12px}
   #game .bar{padding:6px 10px}
 }
+/* rule toggles: clear on/off */
+#lobby .mod{border:2px dashed rgba(31,29,26,.35);background:rgba(255,255,255,.35)!important;box-shadow:none}
+#lobby .mod b,#lobby .mod small,#lobby .mod .e{opacity:.55}
+#lobby .mod.on{border:2px solid var(--ink);background:#fffbe0!important;box-shadow:3px 3px 0 var(--ink)}
+#lobby .mod.on b,#lobby .mod.on small,#lobby .mod.on .e{opacity:1}
+.mod .sw{position:relative;display:block;width:36px;height:20px;border-radius:999px;background:#d9d4c7;border:2px solid var(--ink);transition:background .15s}
+.mod .sw:after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);transition:left .15s}
+.mod.on .sw{background:var(--grid)}
+.mod.on .sw:after{left:17px}
 /* ---------- final ---------- */
 #final{position:fixed;inset:0;background:rgba(31,29,26,.55);display:none;place-items:center;z-index:50;padding:18px;overflow:auto}
 #final.on{display:grid}
@@ -770,7 +779,8 @@ setInterval(()=>{
   if(!AC||!bgmBus||!bgm.track)return;
   const tr=MUSIC[bgm.track];const sd=60/(tr.bpm*(bgm.speed||1))/2;
   if(bgm.next<AC.currentTime-.2)bgm.next=AC.currentTime+.05;
-  while(bgm.next<AC.currentTime+.15){
+  const LOOK=document.hidden?1.8:.15;
+  while(bgm.next<AC.currentTime+LOOK){
     const sw=(bgm.step%2)?sd*tr.swing:0;
     if(bgmOn)schedStep(tr,bgm.step,bgm.next+sw,sd);
     bgm.next+=sd;bgm.step=(bgm.step+1)%tr.mel.length;
@@ -1368,7 +1378,7 @@ function renderLobby(){
       <div class="lbl">모드</div>
       <div class="presets three">${Object.entries(GAMEMODES).map(([k,m])=>`<button class="preset ${s.mode===k?'on':''}" data-a="gmode" data-k="${k}"><b>${m.n}</b>${m.d?`<small>${m.d}</small>`:''}</button>`).join('')}</div>
       <div class="lbl">규칙</div>
-      <div class="modgrid"><button class="mod rand ${s.randRules?'on':''}" data-a="tog" data-k="randRules"><span class="e">🎲</span><b>랜덤 규칙</b><i>${s.randRules?'ON':''}</i><small>가끔씩만 깜짝 규칙이 나와요${s.rules.length?' (켜 둔 것 중에서)':''}</small></button>${Object.entries(MODS).map(([k,m])=>`<button class="mod ${s.rules.includes(k)?'on':''}" data-a="rule" data-k="${k}"><span class="e">${m.e}</span><b>${m.n}</b><i>${s.rules.includes(k)?'ON':''}</i><small>${m.d}</small></button>`).join('')}</div>
+      <div class="modgrid"><button class="mod rand ${s.randRules?'on':''}" data-a="tog" data-k="randRules"><span class="e">🎲</span><b>랜덤 규칙</b><i class="sw"></i><small>가끔씩만 깜짝 규칙이 나와요${s.rules.length?' (켜 둔 것 중에서)':''}</small></button>${Object.entries(MODS).map(([k,m])=>`<button class="mod ${s.rules.includes(k)?'on':''}" data-a="rule" data-k="${k}"><span class="e">${m.e}</span><b>${m.n}</b><i class="sw"></i><small>${m.d}</small></button>`).join('')}</div>
       ${host?`<button class="disc" data-a="ui" data-k="adv">${UI.adv?'세부 설정 접기 ▴':'세부 설정 ▾'}</button>`:''}
       ${host&&UI.adv?`<div class="advbox">
       <div class="lbl">과목</div>
