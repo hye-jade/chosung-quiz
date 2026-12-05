@@ -202,6 +202,12 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 .boardHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-left:40px;flex-wrap:wrap}
 .cattag{font-family:var(--hand);font-size:19px;background:var(--marker);border:2px solid var(--ink);padding:0 12px;transform:rotate(-2deg);box-shadow:2px 2px 0 var(--ink);min-height:40px;display:flex;align-items:center}
 .cattag.hide{background:#fff;color:var(--ink2)}
+.cattag.two{flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.05;padding:3px 14px 5px;font-size:24px}
+.cattag small,.stars small{display:block;font-family:var(--body,inherit);font-size:10px;font-weight:800;letter-spacing:1.5px;opacity:.6}
+.cattag.pop{animation:catpop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes catpop{0%{transform:rotate(-2deg) scale(.6)}60%{transform:rotate(-4deg) scale(1.12)}100%{transform:rotate(-2deg) scale(1)}}
+.stars{display:flex;flex-direction:column;align-items:center;border-radius:12px !important;padding:2px 10px 3px !important;line-height:1.15}
+
 .timer{display:flex;align-items:center;gap:10px}
 .pencil{--p:1;display:flex;align-items:center;justify-content:flex-start;width:240px;height:26px}
 .ptip{width:30px;height:26px;flex:none;display:block}
@@ -215,8 +221,9 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 @keyframes pulse{to{transform:scale(1.15)}}
 .gboard{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 10px 20px 40px;gap:16px}
 .wgrid{display:flex;flex-wrap:wrap;justify-content:center;row-gap:12px;max-width:100%}
+.wgrid .wd{display:flex;flex-wrap:nowrap}.wgrid .wd.long{flex-wrap:wrap;justify-content:center;row-gap:inherit}
 .cell{width:var(--cs);height:var(--cs);border:2px solid var(--grid);margin-left:-2px;display:grid;place-items:center;font-family:var(--disp);font-size:calc(var(--cs)*.6);background:#fff;line-height:1;position:relative}
-.cell.sp{background:transparent;border-color:var(--grid-soft)}
+.cell.sp{background:transparent;border-color:transparent;box-shadow:none !important;flex:0 0 auto;width:calc(var(--cs)*.55)}
 .cell.rv{color:var(--blue);font-family:var(--body);font-weight:700;font-size:calc(var(--cs)*.52)}
 .cell.bl{position:relative}
 .cell.bl:after{content:'';position:absolute;inset:var(--iin,2px);border-radius:var(--ir,40% 55% 45% 60%);transform:rotate(var(--irot,0deg));
@@ -371,13 +378,13 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 .qhead{display:flex;align-items:center;gap:12px}
 .stars{align-self:center;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:15px;letter-spacing:1px;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;line-height:1.3}
 .stars .on{color:#f2a900;text-shadow:0 1px 0 #b77d00}.stars .off{color:#d8d2c2}
-@media (max-width:600px){.stars{font-size:12px;padding:1px 7px}}
+@media (max-width:600px){.stars{font-size:12px;padding:1px 7px}.cattag.two{font-size:17px;padding:2px 9px 4px}.cattag small,.stars small{font-size:8.5px}}
 .qbadge{font-family:var(--disp);font-size:20px;color:#fff;background:var(--red);border:2px solid var(--ink);border-radius:50%;width:52px;height:52px;display:grid;place-items:center;box-shadow:2px 2px 0 var(--ink);transform:rotate(-8deg)}
 .qbadge:empty{display:none}
 .cell{box-shadow:inset 0 -4px 0 rgba(47,125,91,.12)}
 .wgrid .cell:not(.sp){border-radius:2px}
 .wgrid.enter .cell{animation:drop .5s cubic-bezier(.2,1.5,.4,1) backwards}
-.wgrid.enter .cell:nth-child(2){animation-delay:.06s}.wgrid.enter .cell:nth-child(3){animation-delay:.12s}.wgrid.enter .cell:nth-child(4){animation-delay:.18s}.wgrid.enter .cell:nth-child(5){animation-delay:.24s}.wgrid.enter .cell:nth-child(6){animation-delay:.3s}.wgrid.enter .cell:nth-child(7){animation-delay:.36s}.wgrid.enter .cell:nth-child(n+8){animation-delay:.42s}
+.wgrid.enter .cell{animation-delay:calc(min(var(--k,0),7) * .06s)}
 @keyframes drop{from{transform:translateY(-60px) rotate(-14deg) scale(.6);opacity:0}}
 .wgrid.wob.enter .cell{animation:drop .5s backwards,wob 1.1s ease-in-out .6s infinite alternate}
 .cell.fl{perspective:400px;background:transparent;border:none;margin-left:0}
@@ -499,7 +506,9 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 .pchip{border:2px solid var(--ink);background:var(--sheet);border-radius:999px;height:32px;padding:0 12px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;box-shadow:2px 2px 0 var(--ink)}
 .pchip.sq{width:32px;padding:0;justify-content:center}
 .pchip.on{background:var(--marker)}
-.pchip.recording{background:var(--red);color:#fff;animation:pulse .5s infinite alternate}
+.pchip.recording{position:relative;overflow:hidden;background:var(--red);color:#fff;animation:pulse .5s infinite alternate}
+.pchip.recording::after{content:'';position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffe14d;transform-origin:left;animation:recbar 2.4s linear forwards}
+@keyframes recbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .av{display:inline-flex;align-items:center;justify-content:center;text-align:center;width:var(--s);height:var(--s);border-radius:50%;border:1.5px solid var(--ink);background-size:cover;background-position:center;font-size:calc(var(--s)*.62);line-height:1;flex:none;vertical-align:middle;overflow:hidden}
 .tag .av{margin-right:4px;position:relative;top:-1px}
 .runner .rb .av{width:100%;height:100%;border:none;font-size:18px}
@@ -840,6 +849,7 @@ const CATS_EN={
   e_tech:{n:"Tech & Media",e:"\ud83d\udcbb",w:"computer,laptop,tablet,smartphone,phone,keyboard,mouse,screen,monitor,printer,camera,speaker,microphone,headphones,earbuds,charger,battery,cable,wifi,internet,website,email,password,username,app,game,video,photo,selfie,emoji,message,text message,video call,podcast,playlist,music,movie,cartoon,television,remote control,robot,drone,virtual reality,artificial intelligence,search engine,social media,hashtag,like button,download,upload,screenshot,keyboard shortcut,smart watch,power bank,flash drive,trash folder,dark mode"},
   e_feel:{n:"Feelings & Personality",e:"\ud83d\ude0a",w:"happy,sad,angry,excited,nervous,scared,surprised,bored,tired,sleepy,hungry,lonely,proud,jealous,shy,brave,calm,curious,confused,grateful,hopeful,worried,relaxed,silly,funny,kind,friendly,polite,rude,honest,lazy,smart,clever,patient,generous,cheerful,grumpy,moody,stubborn,creative,confident,embarrassed,disappointed,delighted,thankful,cozy,sweet,gentle,loud,quiet,messy,neat,careful,careless,helpful,selfish,love,friendship,happiness,laughter,smile,tears,hug,kiss,dream,wish"},
   e_phrase:{n:"Easy Phrases",e:"\ud83d\udcac",w:"piece of cake,break a leg,good luck,good morning,good night,thank you,excuse me,see you later,happy birthday,merry christmas,happy new year,best friends forever,just kidding,no problem,of course,time flies,better late than never,practice makes perfect,easy peasy,once upon a time,happily ever after,the end,let it go,hang in there,take it easy,sweet dreams,welcome home,long time no see,nice to meet you,how are you,all you can eat,first come first served,rise and shine,on the way,last minute,big deal,game over,level up,high five,thumbs up,no way,oh my god,just do it,keep calm,stay home,walk the dog,brush your teeth,wash your hands,make a wish,save the date,time to go,see you soon,love you,miss you"},
+  e_say:{n:"Everyday Sayings",e:"\ud83d\udde3\ufe0f",w:"what is your name,where are you from,what time is it,see you tomorrow,have a nice day,good afternoon,good evening,take care,talk to you later,i love you,i miss you,i am sorry,thank you very much,you are welcome,no thank you,yes please,let me see,wait a minute,just a moment,hurry up,slow down,be careful,watch out,come here,sit down,stand up,open the door,close the window,turn off the light,turn on the tv,let's go,let's eat,i am hungry,i am tired,i am bored,i don't know,i have no idea,me too,not bad,pretty good,so far so good,good job,well done,way to go,you can do it,don't give up,never mind,it's okay,don't worry,calm down,cheer up,happy holidays,happy anniversary,bless you,excuse me please,after you,help yourself,enjoy your meal,check please,how much is it,can i help you,where is the bathroom,what do you mean,say that again,speak up,i got it,got it,sounds good,why not,of course not,all right,right now,see you next time,have fun,good to see you,long story short,by the way,just in case,for example,once in a while,all day long,day and night,rain or shine,here we go,ready set go,on your mark,knock knock,trick or treat,happy thanksgiving,happy easter,make yourself at home,the more the merrier,easy come easy go,out of order,sold out,lights out,time out,last but not least,better safe than sorry,no pain no gain,home sweet home,love at first sight,two heads are better than one,actions speak louder than words,an apple a day,the early bird catches the worm,when pigs fly,it's raining cats and dogs,cool as a cucumber,busy as a bee,under the weather,on cloud nine,in hot water,spill the beans,the ball is in your court,hit the books,hit the road,call it a day,cost an arm and a leg,it's a small world,a dime a dozen,out of the blue,see eye to eye,in the same boat,let the cat out of the bag,the best of both worlds,over the moon,back to square one,every cloud has a silver lining,don't cry over spilled milk,a piece of the pie,go the extra mile,in a nutshell,couch potato,teacher's pet,open book,apple of my eye,pay attention,take a break,take a picture,make a mistake,do your homework,go to bed,wake up,get dressed,have breakfast,catch the bus,do the dishes,take out the trash,feed the cat,water the plants,go shopping,call your mom,ride a bike,play the piano,fly a kite,build a snowman,go for a walk,watch a movie,read a book,listen to music,take a shower"},
   e_compound:{n:"Compound Words",e:"\ud83e\udde9",w:"sunflower,rainbow,snowman,butterfly,firefly,ladybug,goldfish,starfish,jellyfish,cupcake,pancake,popcorn,milkshake,toothbrush,toothpaste,bathroom,bedroom,classroom,playground,football,basketball,baseball,skateboard,keyboard,notebook,headphones,sunglasses,raincoat,earring,fingernail,eyebrow,airplane,sailboat,lighthouse,waterfall,sunshine,moonlight,daydream,weekend,birthday,homework,handshake,sandcastle,snowflake,watermelon,blueberry,strawberry,grapefruit,doorbell,mailbox,fireworks,bookshelf,backpack,spaceship,superhero,teapot,teaspoon,cheeseburger,hotdog,meatball,doghouse,bedtime,lunchbox,necklace,wristwatch"},
   e_world:{n:"Countries & Cities",e:"\ud83c\udf0d",w:"korea,japan,china,india,thailand,vietnam,australia,new zealand,canada,mexico,brazil,argentina,france,italy,spain,germany,england,ireland,greece,egypt,russia,sweden,norway,switzerland,netherlands,turkey,america,hawaii,alaska,seoul,tokyo,beijing,bangkok,singapore,sydney,london,paris,rome,madrid,berlin,amsterdam,new york,los angeles,san francisco,las vegas,chicago,toronto,vancouver,mexico city,rio de janeiro,cairo,dubai,hong kong,istanbul,venice,barcelona,moscow,iceland,africa,europe,asia,antarctica,north pole,south pole"},
   e_story:{n:"Fairy Tales & Fantasy",e:"\ud83e\uddda",w:"cinderella,snow white,sleeping beauty,little red riding hood,goldilocks,three little pigs,jack and the beanstalk,hansel and gretel,the little mermaid,beauty and the beast,peter pan,pinocchio,alice in wonderland,the ugly duckling,rapunzel,aladdin,santa claus,tooth fairy,easter bunny,fairy godmother,magic wand,glass slipper,genie,mermaid,unicorn,dragon,wizard,witch,fairy,giant,dwarf,elf,troll,ghost,vampire,zombie,monster,superhero,princess,prince,king,queen,knight,castle,treasure chest,pirate,treasure map,magic carpet,crystal ball,frog prince,gingerbread man,big bad wolf,happily ever after"},
@@ -935,7 +945,7 @@ const MODS_EN={space:['Space Chaos','Spaces vanish or show up in odd places'],fl
 const modE=k=>LANG==='en'&&k==='vowel'?'🅰️':LABEL[k].e;
 const modN=k=>LANG==='en'&&MODS_EN[k]?MODS_EN[k][0]:LABEL[k].n,modD=k=>LANG==='en'&&MODS_EN[k]?MODS_EN[k][1]:(MODS[k]||{}).d||'';
 // 화면 표시용 (내부 규칙 이름)
-const LABEL=Object.assign({},MODS,{nospace:{n:'띄어쓰기 없음',e:'␣'},fakespace:{n:'엉뚱한 띄어쓰기',e:'␣'},vowel:{n:'모음 퀴즈',e:'ㅏ'},init:{n:'Initials',e:'🔠'}});
+const LABEL=Object.assign({},MODS,{nospace:{n:'띄어쓰기 숨김',e:'␣'},fakespace:{n:'가짜 띄어쓰기',e:'␣'},vowel:{n:'모음 퀴즈',e:'ㅏ'},init:{n:'Initials',e:'🔠'}});
 const GAMEMODES_KO={classic:{n:'정석 초성퀴즈',d:''},vowel:{n:'모음 퀴즈',d:''},marathon:{n:'마라톤 5분',d:''}};
 const GAMEMODES_EN={classic:{n:'Vowel Drop',d:''},vowel:{n:'Vowels Only',d:''},initials:{n:'Initials',d:''},marathon:{n:'Marathon 5 min',d:''}};
 const GAMEMODES=new Proxy({},{get:(_,k)=>((S&&S.settings&&S.settings.lang==='en')?GAMEMODES_EN:GAMEMODES_KO)[k]||GAMEMODES_KO[k]||GAMEMODES_EN[k]});
@@ -1055,7 +1065,7 @@ function unitize(ans,kind){
   });
   return out;
 }
-const enPat=(raw,kind)=>{const s=String(raw).toUpperCase().replace(/[^A-Z ]/g,' ').trim();if(kind==='init')return s.split(/\s+/).map(x=>x[0]).join('');const L=s.replace(/ /g,'');return kind==='vowel'?L.replace(/[^AEIOU]/g,'·'):L.replace(/[AEIOU]/g,'')};
+const enPat=(raw,kind)=>{const s=String(raw).replace(/['’]/g,'').toUpperCase().replace(/[^A-Z ]/g,' ').trim();if(kind==='init')return s.split(/\s+/).map(x=>x[0]).join('');const L=s.replace(/ /g,'');return kind==='vowel'?L.replace(/[^AEIOU]/g,'·'):L.replace(/[AEIOU]/g,'')};
 function build(ans,mods){
   const has=m=>mods.includes(m);
   let arr=[];let idx=0;
@@ -1089,7 +1099,7 @@ const BASECATS_EN=['e_daily','e_food','e_animal','e_fruit','e_home','e_body','e_
 const baseCats=lang=>lang==='en'?BASECATS_EN:BASECATS_KO;
 const BASECATS=BASECATS_KO;
 function defaultSettings(){return{lang:LANG,mode:'classic',rules:[],randRules:false,cats:baseCats(LANG).filter(k=>CATS[k]),diff:'normal',qn:20,time:45,golden:true,minL:2,maxL:20,custom:[]}}
-function poolSize(s){const k=s.cats.join()+'|'+s.diff+'|'+s.minL+'|'+s.maxL+'|'+(s.custom||[]).length;if(poolSize.k!==k){poolSize.k=k;poolSize.v=poolOf(s).length}return poolSize.v}
+function poolSize(s){const k=s.lang+'|'+s.mode+'|'+s.cats.join()+'|'+s.diff+'|'+s.minL+'|'+s.maxL+'|'+(s.custom||[]).length;if(poolSize.k!==k){poolSize.k=k;poolSize.v=poolOf(s).length}return poolSize.v}
 function qTotal(s){return Math.max(1,Math.min(s.qn,poolSize(s)||s.qn))}
 function planOf(s){if(s.mode==='marathon')return{rounds:1,per:Infinity};const t=qTotal(s);let per=s.qn<=10?5:10;if(t<s.qn){if(t<=10)return{rounds:1,per:t};per=t<20?5:10}return{rounds:Math.max(1,Math.floor(t/per)),per}}
 function newGame(code){let cu=[];try{cu=JSON.parse(localStorage.getItem('cs_custom')||'[]')}catch(e){}setCustom(cu);G={hostId:'host',mar:null,mEnd:0,phase:'lobby',code,settings:Object.assign(defaultSettings(),{custom:cu}),players:{},order:[],round:0,q:0,cur:null,feed:[],fid:0,phaseEnd:0,roundMods:[],golden:false,used:new Set()}}
@@ -1102,7 +1112,7 @@ function removePlayer(id){delete G.players[id];G.order=G.order.filter(x=>x!==id)
 function pushFeed(e){e.id=++G.fid;if(e.k==='ev')e.t=Date.now();G.feed.push(e);if(G.feed.length>60)G.feed.shift()}
 const DIFF={easy:{n:'쉬움',d:'자주 쓰는 단어만 · 철학·경제·과학·역사 제외',cut:900},normal:{n:'보통',d:'',cut:2200},hard:{n:'어려움',d:'덜 익숙한 단어까지',cut:1e9}};
 function poolOf(s){const cut=(DIFF[s.diff]||DIFF.normal).cut,easy=s.diff==='easy',L=s.lang||'ko';
-  if(L==='en'){const mx=s.diff==='easy'?2:s.diff==='hard'?5:4;return BANK.filter(w=>w.lang==='en'&&s.cats.includes(w.cat)&&(w.cat==='custom'||(STARS[w.cat+':'+w.a]||2)<=mx)&&(s.mode!=='initials'||w.a.split(' ').length>=3||(/ /.test(w.a)&&['e_phrase','e_story','e_movie'].includes(w.cat))))}
+  if(L==='en'){const mx=s.diff==='easy'?2:s.diff==='hard'?5:4;return BANK.filter(w=>w.lang==='en'&&(s.cats.includes(w.cat)||(s.mode==='initials'&&['e_say','e_phrase'].includes(w.cat)))&&(w.cat==='custom'||(STARS[w.cat+':'+w.a]||2)<=mx)&&(s.mode!=='initials'||/ /.test(w.a.trim())))}
   return BANK.filter(w=>w.lang!=='en'&&s.cats.includes(w.cat)&&!(easy&&w.lvl>=2)&&w.len>=s.minL&&w.len<=s.maxL&&!(w.cat==='daily'&&w.r>cut))}
 
 function pub(pid){
@@ -1119,7 +1129,11 @@ function broadcast(){
   for(const [id,cn] of Object.entries(conns)){try{if(cn.open)cn.send({t:'s',s:pub(id)})}catch(e){}}
   setState(pub(myId));
 }
-function setState(s){S=s;T0=performance.now();render()}
+let needT=0,joinT=0;
+function setState(s){S=s;T0=performance.now();render();
+  if(mode==='client'&&hostConn&&hostConn.open&&s&&s.players){const now=Date.now();if(!joinT)joinT=now;
+    const miss=s.players.filter(p=>!p.bot&&p.id!==myId&&!ASSETS[p.id]).map(p=>p.id);
+    if(miss.length&&now-joinT>4000&&now-needT>6000){needT=now;try{hostConn.send({t:'need',ids:miss})}catch(e){}}}}
 
 /* ---------- host engine ---------- */
 function questionMods(){
@@ -1376,7 +1390,7 @@ function chat(pid,txt){
   const n=norm(txt);
   if(G.phase==='q'&&c)spoil=c.w.acc.some(a=>a&&n.includes(a));
   if(G.mar&&G.marSeq)for(const s of G.marSeq){if(s&&s.w.acc.some(a=>a&&n.includes(a)))spoil=true}
-  pushFeed({k:'chat',who:pid,txt:spoil?'🤫 (정답 스포 방지!)':txt});broadcast();
+  pushFeed({k:'chat',who:pid,txt:spoil?(G.settings.lang==='en'?'🤫 (spoiler hidden!)':'🤫 (정답 스포 방지!)'):txt});broadcast();
 }
 function skip(pid){
   if(G.settings.mode==='marathon'&&G.phase==='q'&&G.mar){const m=G.mar[pid];if(!m||!m.cur)return;m.prev={a:m.cur.w.a,ok:0};G.players[pid].streak=0;marNext(pid);return broadcast()}
@@ -1422,7 +1436,7 @@ function rescue(c,now){
     c.pub=[t];pushFeed({k:'sys',txt:c.en?'📢 Tough one! Here is a hint':'📢 다들 어려워해서 힌트 공개!'});dirty=true;
   }else if(c.pubN===1&&el>=D*.8){
     c.pubN=2;const left=revealable(c,c.revealed);
-    if(left.length>=(c.en?1:3)){const i=left[Math.floor(Math.random()*left.length)];c.revealed[i]=c.syl[i];pushFeed({k:'sys',txt:c.en?'📢 One more letter revealed!':'📢 한 글자 더 공개!'});dirty=true}
+    if(left.length>=(c.en?1:3)){const i=left[Math.floor(Math.random()*left.length)];c.revealed[i]=c.syl[i];pushFeed({k:'sys',txt:c.en?(kindOf(c.mods||[])==='init'?'📢 One word revealed!':'📢 One more letter revealed!'):'📢 한 글자 더 공개!'});dirty=true}
   }
 }
 setInterval(()=>{
@@ -1484,6 +1498,7 @@ function setupHostPeer(pr){
       else if(d.t==='h')hint(id);
       else if(d.t==='r')cheat(id);
       else if(d.t==='ac'){const o=recvChunk(d,id);if(o){ASSETS[id]=cleanAsset(o);for(const [cid,c2] of Object.entries(conns))if(cid!==id)sendChunks(c2,id,ASSETS[id]);render()}}
+      else if(d.t==='need'){for(const [aid,a] of Object.entries(ASSETS))if(aid!==id&&(!d.ids||d.ids.includes(aid)))sendChunks(cn,aid,a)}
       else if(d.t==='k')skip(id);
       else if(d.t==='c')chat(id,d.x);
     });
@@ -1560,7 +1575,7 @@ function connectHost(){
     if(tries<2){toast('다시 연결해 볼게요');connectHost()}
     else{connectHost.tries=0;toast('방에 연결하지 못했어요 · 방장 화면이 켜져 있는지 확인해 주세요');setTimeout(goHome,2500)}
   }},25000);
-  cn.on('open',()=>{connectHost.tries=0;reconn=null;lastHeard=Date.now();cn.send({t:'j',n:myNameStr});setTimeout(()=>sendChunks(cn,'me',{av:ME.av,snd:ME.snd}),800)});
+  cn.on('open',()=>{connectHost.tries=0;reconn=null;lastHeard=Date.now();if(myId)ASSETS[myId]={av:ME.av,snd:ME.snd};cn.send({t:'j',n:myNameStr});setTimeout(()=>sendChunks(cn,'me',{av:ME.av,snd:ME.snd}),800)});
   cn.on('data',d=>{lastHeard=Date.now();if(d.t==='ac'){const o=recvChunk(d,'host');if(o){ASSETS[d.id]=cleanAsset(o);render()}return}if(d.t==='as'){Object.assign(ASSETS,d.a);return render()}if(d.t==='as1'){ASSETS[d.id]=d.a;return render()}if(d.t==='bye'){if(hostConn===cn){hostConn=null;try{cn.close()}catch(e){}onHostLost()}return}if(d.t==='p')return;if(d.t==='s')setState(d.s);else if(d.t==='full'){toast('방이 꽉 찼어요');setTimeout(goHome,1500)}});
   cn.on('close',()=>{if(mode==='client'&&hostConn===cn)onHostLost()});
 }
@@ -1617,7 +1632,7 @@ function goHome(){
   try{if(hostConn)hostConn.close()}catch(e){}
   try{if(peer)peer.destroy()}catch(e){}
   peer=null;hostConn=null;for(const k in conns)delete conns[k];
-  myId=null;G=null;S=null;lastHeard=0;for(const k in ASSETS)delete ASSETS[k];lastFid=0;lastKey='';lastWrong=null;bgm.target=1;playTrack('lobby');
+  myId=null;G=null;S=null;lastHeard=0;joinT=0;for(const k in ASSETS)delete ASSETS[k];lastFid=0;lastKey='';lastWrong=null;bgm.target=1;playTrack('lobby');
   $('#final').classList.remove('on');$('#confirm').classList.remove('on');
   try{history.replaceState(null,'',location.pathname)}catch(e){}
   show('home');$('#codeIn').value='';if(was==='host')toast('방을 닫았어요');
@@ -1635,7 +1650,8 @@ function avHTML(av,s){
   const i=av.indexOf(':',2);return `<span class="av" style="--s:${s}px;background:${av.slice(i+1)}">${av.slice(2,i)}</span>`;
 }
 function saveMe(){try{localStorage.setItem('cs_av',ME.av||'');ME.snd?localStorage.setItem('cs_snd',ME.snd):localStorage.removeItem('cs_snd')}catch(e){toast('저장 공간이 부족해요')}profUI();
-  if(mode==='host'||mode==='solo'){ASSETS[myId]={av:ME.av,snd:ME.snd};sendAssetOne(myId);render()}}
+  if(mode==='host'||mode==='solo'){ASSETS[myId]={av:ME.av,snd:ME.snd};sendAssetOne(myId);render()}
+  else if(mode==='client'&&myId){ASSETS[myId]={av:ME.av,snd:ME.snd};if(hostConn&&hostConn.open)sendChunks(hostConn,'me',ASSETS[myId]);render()}}
 function profUI(){
   const b=$('#avBtn');if(b)b.innerHTML=avHTML(ME.av,52);
   const rb=$('#recBtn');if(rb&&!rb.classList.contains('recording')){rb.textContent=ME.snd?'🎙️ 시그니처 사운드 다시 녹음':'🎙️ 시그니처 사운드 녹음';rb.classList.toggle('on',!!ME.snd)}
@@ -1663,9 +1679,8 @@ async function recSound(){
   mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());rb.classList.remove('recording');
     const fr=new FileReader();fr.onload=()=>{ME.snd=fr.result;saveMe();toast('시그니처 사운드 완성! 맞힐 때마다 나와요');try{new Audio(ME.snd).play()}catch(e){}};fr.readAsDataURL(new Blob(ch,{type:mr.mimeType||'audio/webm'}))};
   const wasBgm=bgmOn;if(bgmBus)bgmBus.gain.value=0;
-  rb.classList.add('recording');let n=3;rb.textContent=`🔴 녹음 중 ${n}`;
-  const iv=setInterval(()=>{n--;if(n>0)rb.textContent=`🔴 녹음 중 ${n}`},800);
-  mr.start();setTimeout(()=>{clearInterval(iv);if(mr.state!=='inactive')mr.stop();if(bgmBus)bgmBus.gain.value=wasBgm?1:0},2400);
+  const EN=LANG==='en';rb.classList.add('recording');rb.textContent=EN?'🔴 Recording now — speak!':'🔴 지금 녹음 중! 말하세요';
+  mr.start();setTimeout(()=>{if(mr.state!=='inactive')mr.stop();if(bgmBus)bgmBus.gain.value=wasBgm?1:0},2400);
 }
 function sendAssetOne(id){for(const cn of Object.values(conns))sendChunks(cn,id,ASSETS[id])}
 profUI();
@@ -1710,7 +1725,7 @@ const tagOf=id=>`<span class="tag" style="--c:${colorOf(id)}">${ASSETS[id]?avHTM
 let lastFid=0,lastKey='',lastSec=-1,lastWrong=null,judgeT;
 function boardToast(f){
   const b=document.querySelector('.board');if(!b)return;const t=document.createElement('div');t.className='btoast';
-  t.innerHTML=`<span class="tag" style="--c:${colorOf(f.who)}">${esc(nameOf(f.who))}</span> 정답! 🎉`;b.appendChild(t);setTimeout(()=>t.remove(),1900);
+  t.innerHTML=`<span class="tag" style="--c:${colorOf(f.who)}">${esc(nameOf(f.who))}</span> ${t$("정답! 🎉","got it! 🎉")}`;b.appendChild(t);setTimeout(()=>t.remove(),1900);
 }
 function judge(ok,f){
   const j=$('#judge');j.className='judge';void j.offsetWidth;
@@ -1764,7 +1779,7 @@ function renderLobby(){
       </div>
       <div class="sheet">
         <h3>채점 기준</h3>
-        ${mar?`<div class="pts one"><div><b>1점</b><span>한 문제 맞힐 때마다</span></div></div>
+        ${mar?`<div class="pts one"><div><b>${s.lang==='en'?'1 pt':'1점'}</b><span>${s.lang==='en'?'for each correct answer':'한 문제 맞힐 때마다'}</span></div></div>
         <ul class="plist"><li>맞힐 때마다 1점 · 긴 문제 2점</li><li>찬스는 한 판에 3번까지</li></ul>`
         :`<div class="pts"><div><b>3점</b><span>1등</span></div><div><b>2점</b><span>2등</span></div><div><b>1점</b><span>3등부터</span></div></div>
         <ul class="plist"><li>틀려도 무감점</li><li>찬스 쓰면 1점 · 한 판에 ${S.hlim||Math.max(2,Math.round(s.qn/4))}번까지</li><li>🔑 한 글자 공개 치트키 · 한 판에 ${S.clim||1}번</li>${s.golden?'<li>골든벨 교시는 점수 2배</li>':''}<li>🎉 8글자 이상 긴 문제도 점수 2배</li></ul>`}
@@ -1801,6 +1816,11 @@ function renderLobby(){
   </div>`;
 }
 
+/* 단어 단위 줄바꿈: 띄어쓰기(null) 사이 칸들을 .wd 로 묶음 */
+function wrapWords(chunks){const out=[];let cur=[];let k=0;
+  const tag=h=>h.replace(/<div class="cell([^"]*)"( style=")?/g,(m,c,st)=>st?`<div class="cell${c}" style="--k:${k++};`:`<div class="cell${c}" style="--k:${k++}"`);
+  const flush=()=>{if(!cur.length)return;const h=tag(cur.join(''));const n=(h.match(/class="cell/g)||[]).length;out.push(`<div class="wd${n>10?' long':''}">${h}</div>`);cur=[]};
+  for(const c of chunks){if(c==null){flush();out.push('<div class="cell sp"></div>')}else cur.push(c)}flush();return out.join('')}
 function cellSize(n){const per=Math.min(n,10);const px=Math.min(92,Math.floor(660/per));return `min(${px}px, calc((100vw - 80px) / ${per}), var(--cmax,17vw))`}
 const WOBS=['','w-float','w-sink','w-buzz','w-spin','w-jelly'];
 /* 영어: 공개된 칸(자음+모음 묶음)을 한 글자씩 칸으로 펼치기 */
@@ -1808,8 +1828,8 @@ function splitUnit(u,c,rev){const s=String(u),k=Math.max(0,s.indexOf(c));const L
 function gridHTML(items,revealed,cls){
   const wob=/\bwob\b/.test(cls||''),rvs=/\brvs\b/.test(cls||'');
   const ncell=items.reduce((n,x)=>n+((!x.sp&&revealed&&revealed[x.i]!=null&&isEnText(revealed[x.i]))?String(revealed[x.i]).length:1),0);
-  const g=`<div class="wgrid ${cls}" id="wgrid" style="--cs:${cellSize(ncell)}">${items.map(x=>{
-    if(x.sp)return '<div class="cell sp"></div>';
+  const g=`<div class="wgrid ${cls}" id="wgrid" style="--cs:${cellSize(ncell)}">${wrapWords(items.map(x=>{
+    if(x.sp)return null;
     if(revealed&&revealed[x.i]!=null){const rv=String(revealed[x.i]);
       if(rv.length>1&&isEnText(rv))return splitUnit(rv,x.c,rvs).map(o=>`<div class="cell ${o.main?'rv':'rv vw'}">${esc(o.ch)}</div>`).join('');
       return `<div class="cell rv">${esc(rv)}</div>`}
@@ -1817,7 +1837,7 @@ function gridHTML(items,revealed,cls){
     if(x.b){const k=x.i*7+(x.c||'').charCodeAt(0)+items.length*5,IC=['#2b54a6','#1f1d1a','#c8312b','#2e8a57','#7a3fb0','#d4831a'],IR=['40% 55% 45% 60%','60% 35% 55% 40%','50%','30% 70% 60% 40% / 50% 40% 60% 50%','45% 60% 35% 65% / 60% 45% 55% 40%'],SH=['','','','ink-drip','ink-star','ink-smear'];
       return `<div class="cell bl ${SH[k%SH.length]}${wc}" style="--bd:${(k*0.37)%4}s;--idur:${4+(k%6)}s;--ic:${IC[(k>>1)%IC.length]};--ir:${IR[k%IR.length]};--irot:${(k*37)%360}deg;--ix:${30+(k*13)%40}%;--iy:${30+(k*17)%40}%">${esc(x.c)}</div>`}
     return `<div class="cell${wc}">${esc(x.c)}</div>`;
-  }).join('')}</div>`;
+  }))}</div>`;
   const mir=/\bmir\b/.test(cls||''),ent=/\benter\b/.test(cls||'');
   let out=g;
   if(rvs){const right=mir;out=`<div class="revwrap">${g}<svg class="revarrow ${right?'r':''}" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M292 10 C 220 34, 80 34, 14 16" fill="none" stroke="#e8505b" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/><path d="M28 6 L 10 16 L 28 28" fill="none" stroke="#e8505b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="292" cy="10" r="5" fill="#e8505b"/></svg><div class="revnote">${right?'→ 이쪽으로 읽어요':'← 끝 글자부터 거꾸로 읽어요'}</div></div>`}
@@ -1836,10 +1856,11 @@ function renderGame(){
   // category
   const cat=$('#gCat');
   if(c&&S.phase!=='intro'&&S.phase!=='break'){
-    if(c.cat){cat.className='cattag';cat.textContent=`과목: ${CATS[c.cat].n} ${CATS[c.cat].e}`}
-    else{cat.className='cattag hide';cat.textContent='과목: 비공개 🙈'}
-  }else{cat.className='cattag';cat.textContent='초성퀴즈 시간'}
-  const stv=$('#gStars');if(c&&c.stars&&S.phase!=='intro'&&S.phase!=='break'){stv.style.display='';stv.title='난이도 '+c.stars+'/5';stv.innerHTML='<span class="on">'+'★'.repeat(c.stars)+'</span><span class="off">'+'★'.repeat(5-c.stars)+'</span>'}else stv.style.display='none';
+    const EN=st.lang==='en',lb=`<small>${EN?'TOPIC':'과목'}</small>`;
+    const html=c.cat?lb+`<b>${esc(CATS[c.cat].n)} ${CATS[c.cat].e}</b>`:lb+`<b>${EN?'Secret 🙈':'비공개 🙈'}</b>`;
+    if(cat.dataset.h!==html){cat.dataset.h=html;cat.className='cattag two'+(c.cat?'':' hide');cat.innerHTML=html;void cat.offsetWidth;cat.classList.add('pop')}
+  }else{cat.className='cattag';cat.dataset.h='';cat.textContent=st.lang==='en'?'Quiz time':'초성퀴즈 시간'}
+  const stv=$('#gStars');if(c&&c.stars&&S.phase!=='intro'&&S.phase!=='break'){stv.style.display='';stv.title=(st.lang==='en'?'Difficulty ':'난이도 ')+c.stars+'/5';stv.innerHTML=`<small>${st.lang==='en'?'DIFFICULTY':'난이도'}</small><span><span class="on">`+'★'.repeat(c.stars)+'</span><span class="off">'+'★'.repeat(5-c.stars)+'</span></span>'}else stv.style.display='none';
   // board
   const B=$('#gBoard'),O=$('#gOverlay');
   O.classList.remove('on');
@@ -1855,9 +1876,9 @@ function renderGame(){
     }else if((S.phase==='reveal'||S.phase==='break'||S.phase==='final')&&c&&c.ans){
       const v=c.mods.includes('vowel');let i=0;
       const U=unitize(c.ans,kindOf(c.mods||[])),enA=isEnText(c.ans);let nc=0;
-      const cells=U.map(x=>{if(x.sp){nc++;return '<div class="cell sp"></div>'}
+      const cells=wrapWords(U.map(x=>{if(x.sp){nc++;return null}
         if(enA&&x.u.length>1)return splitUnit(x.u,x.c,false).map(o=>{nc++;return o.main?`<div class="cell fl" style="--i:${i++}"><span class="f">${esc(x.c)}</span><span class="b">${esc(o.ch)}</span></div>`:`<div class="cell vw pop" style="--i:${i++}">${esc(o.ch)}</div>`}).join('');
-        nc++;return `<div class="cell fl" style="--i:${i++}"><span class="f">${esc(x.c)}</span><span class="b">${esc(x.u)}</span></div>`}).join('');
+        nc++;return `<div class="cell fl" style="--i:${i++}"><span class="f">${esc(x.c)}</span><span class="b">${esc(x.u)}</span></div>`}));
       const w=c.correct[0];
       B.innerHTML=`<div class="wgrid rev" style="--cs:${cellSize(nc)}">${cells}</div>
         <div class="winner ${w?'':'none'}">${w?`🥇 <span class="tag" style="--c:${colorOf(w.id)}">${esc(nameOf(w.id))}</span>!`:'아무도 못 맞혔어요'}</div>
@@ -1890,7 +1911,7 @@ function renderGame(){
     const sk=c&&c.skips&&c.skips[myId];const kb=$('#skipBtn');kb.disabled=!can||sk;kb.textContent=st.mode==='marathon'?'스킵 ➡️':sk?'스킵함':'스킵';if(st.mode==='marathon')kb.disabled=!(S.phase==='q'&&me);
     const hb=$('#hintBtn');hb.textContent=`💡 찬스 ${S.hleft}/${S.hlim}`;hb.disabled=!can||!(S.hleft>0);
     if(st.mode==='marathon'){hb.disabled=!(S.phase==='q'&&me)||!(S.hleft>0)}
-    const cb=$('#cheatBtn');cb.textContent=`🔑 한 글자 ${S.cleft}/${S.clim}`;cb.title='치트키: 글자 하나 바로 공개 (맞히면 1점)';cb.disabled=!(S.phase==='q'&&me&&(st.mode==='marathon'||!done))||!(S.cleft>0);
+    const cb=$('#cheatBtn');{const wd=st.lang==='en'&&st.mode==='initials';cb.textContent=st.lang==='en'?`🔑 ${wd?'Word':'Letter'} ${S.cleft}/${S.clim}`:`🔑 한 글자 ${S.cleft}/${S.clim}`;cb.title=st.lang==='en'?(wd?'Cheat: reveal one whole word (1 pt if correct)':'Cheat: reveal one letter (1 pt if correct)'):'치트키: 글자 하나 바로 공개 (맞히면 1점)'}cb.disabled=!(S.phase==='q'&&me&&(st.mode==='marathon'||!done))||!(S.cleft>0);
     if(S.phase==='q'){
       const ORD=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
       if(done){const r=c.correct.find(x=>x.id===myId);msg.innerHTML=t$(`<span class="yes">⭕ ${c.timed?c.cmap[myId]+'등으로 ':''}정답! +${r?r.pts:0}</span>${c.timed?' 다른 친구들을 기다리는 중…':''}`,`<span class="yes">⭕ Correct${c.timed?' ('+ORD(c.cmap[myId])+')':''}! +${r?r.pts:0}</span>${c.timed?' Waiting for the others…':''}`)}
@@ -1918,7 +1939,7 @@ function renderGame(){
     if(f.k==='ok')return f.mar?`<div class="ok">${tagOf(f.who)} ${t$('🏃 한 문제 통과!','🏃 solved one!')} <mark>+${f.pts||1}</mark></div>`:`<div class="ok">${tagOf(f.who)} ${t$(`${!S.settings.time?'':f.ord+'등 '}정답!`,`${!S.settings.time?'':'#'+f.ord+' '}correct!`)}${f.alt?` (${esc(f.alt)})`:''} <small class="sec">${f.sec!=null?f.sec+t$('초','s'):''}</small> <mark>+${f.pts}</mark></div>`;
     if(f.k==='no')return `<div class="no">${tagOf(f.who)} <span class="wr">✗ ${esc(f.txt)}</span></div>`;
     if(f.k==='hint')return `<div class="hintf">${tagOf(f.who)} ${t$('💡 찬스 사용!','💡 used a hint!')}</div>`;
-    if(f.k==='cheat')return `<div class="hintf">${tagOf(f.who)} ${t$('🔑 치트키 사용!','🔑 used a letter!')}</div>`;
+    if(f.k==='cheat')return `<div class="hintf">${tagOf(f.who)} ${t$('🔑 치트키 사용!',S.settings.mode==='initials'?'🔑 used a word!':'🔑 used a letter!')}</div>`;
     if(f.k==='chat')return `<div class="chat">${tagOf(f.who)} ${esc(f.txt)}</div>`;
     if(f.k==='close')return `<div class="close">${tagOf(f.who)} <u>${esc(f.txt)}</u> ${t$('아깝다!','so close!')}</div>`;
     return `<div class="sys">${esc(f.txt)}</div>`;
@@ -2133,7 +2154,7 @@ const I18N_EXACT={
 '띄어쓰기를 다 없애거나 엉뚱한 곳에 넣어요':'Spaces vanish or show up in odd places','초성이 처음 3초만 보이고, 가끔 깜빡 보여요':'Letters show for 3 seconds, then only blink',
 '초성이 끝에서부터 나와요':'Letters are shown in reverse','초성 몇 칸이 얼룩으로 가려져요':'Some letters are hidden by ink','시간이 지나면 정답 글자가 한 칸씩 드러나요':'Answer letters appear one by one over time',
 '무슨 과목 문제인지 안 알려줘요':'The topic is kept secret','글자가 좌우로 뒤집혀요':'Letters are mirrored','글자가 춤을 춰요':'Letters dance around',
-'띄어쓰기 없음':'No spaces','엉뚱한 띄어쓰기':'Odd spaces','모음 퀴즈':'Vowels Only',
+'띄어쓰기 숨김':'Spaces hidden','가짜 띄어쓰기':'Fake spaces','모음 퀴즈':'Vowels Only',
 '틀려도 무감점':'No penalty for wrong answers','골든벨 교시는 점수 2배':'Golden Bell round: double points','🎉 8글자 이상 긴 문제도 점수 2배':'🎉 Long answers: double points',
 '맞힐 때마다 1점 · 긴 문제 2점':'1 pt per answer · long ones 2 pts','찬스는 한 판에 3번까지':'Up to 3 hints per game',
 '1등':'1st','2등':'2nd','3등부터':'3rd+','출석부':'Scores','총점':'Total','나':'me','낙서장':'Chat','정답도 채팅도 여기에!':'Answers and chat go here!','메시지 입력…':'Type a message…','보내기':'Send',
@@ -2165,7 +2186,7 @@ const I18N_EXACT={
 '녹음 중':'Recording','👩‍🏫 선생님 모드 ▾':'👩‍🏫 Teacher mode ▾','👩‍🏫 선생님 모드 ▴':'👩‍🏫 Teacher mode ▴','스킵함':'Skipped','😵 다 같이 땡!':'😵 Everyone missed!','성적표':'Report Card','점수':'Score','정답':'Correct','평어':'Grade','수':'A','우':'B','미':'C','양':'D','가':'F','참':'Great','잘했어요':'job!','다음엔':'Next','꼭!':'time!','최종 순위':'Final ranking','상장':'Awards','내 순위':'My rank','오류 로그:':'Error log:','직전 문제 정답:':'Last answer:','⭕':'⭕','➡️ 스킵':'➡️ skipped','과목: ':'Topic: ','과목:':'Topic:',
 };
 const I18N_SUB=[
-['🔑 한 글자','🔑 Letter'],['💡 찬스왕','💡 Hint King'],['가끔 깜짝 규칙이 나와요!','Surprise rules now and then!'],['방장이 나가면 교실이 닫혀요.','If the host leaves, the room closes.'],['점수 2배','double points'],['띄어쓰기 지옥','Space Chaos'],['엉뚱한 띄어쓰기','Odd spaces'],['띄어쓰기 없음','No spaces'],['순간 포착','Flash'],['잉크 얼룩','Ink Blots'],['점점 공개','Slow Reveal'],['과목 비공개','Secret Topic'],['흔들흔들','Wiggle'],['랜덤 규칙','Random rules'],['모음 퀴즈','Vowels Only'],['거꾸로','Backwards'],['거울','Mirror'],['내 순위','My rank'],['개근상','Perfect Attendance'],['번개손상','Lightning Hands'],['찬스왕','Hint King'],['용감한 도전상','Bravest Guesser'],['다독상','Top Reader'],['💡 찬스','💡 Hint'],['정답은','Answer:'],['연속 정답 중!','in a row!'],['🔥 ','🔥 '],['님이 새 방장!',' is the new host!'],['방장이 나갔어요 · ','Host left · '],
+['🔑 한 글자','🔑 Letter'],['💡 찬스왕','💡 Hint King'],['가끔 깜짝 규칙이 나와요!','Surprise rules now and then!'],['방장이 나가면 교실이 닫혀요.','If the host leaves, the room closes.'],['점수 2배','double points'],['띄어쓰기 지옥','Space Chaos'],['가짜 띄어쓰기','Fake spaces'],['띄어쓰기 숨김','Spaces hidden'],['순간 포착','Flash'],['잉크 얼룩','Ink Blots'],['점점 공개','Slow Reveal'],['과목 비공개','Secret Topic'],['흔들흔들','Wiggle'],['랜덤 규칙','Random rules'],['모음 퀴즈','Vowels Only'],['거꾸로','Backwards'],['거울','Mirror'],['내 순위','My rank'],['개근상','Perfect Attendance'],['번개손상','Lightning Hands'],['찬스왕','Hint King'],['용감한 도전상','Bravest Guesser'],['다독상','Top Reader'],['💡 찬스','💡 Hint'],['정답은','Answer:'],['연속 정답 중!','in a row!'],['🔥 ','🔥 '],['님이 새 방장!',' is the new host!'],['방장이 나갔어요 · ','Host left · '],
 ['이(가) 나를 추월했어요! 😤',' passed you! 😤'],['번 방에 초대받았어요',': you are invited to this room'],['교시 끝 · 다음은','round over · next:'],['초 뒤 다음 교시','s until next round'],
 ['골든벨 교시 · 모든 점수 2배','Golden Bell round · double points'],['🔔 ','🔔 '],['찬스 쓰면 1점 · 한 판에','Using a hint = 1 pt · up to'],['한 글자 공개 치트키 · 한 판에','one-letter cheat · up to'],
 ['번까지',' per game'],['단어가','There are only'],['개라',' words, so only'],['문제만 나와요 (안 겹치게)',' questions (no repeats)'],
@@ -2248,6 +2269,7 @@ try{ensureAC();if(AC&&AC.state==='running'){const sp=$('#splash');}}catch(e){}
     w.innerHTML=`<div class="fi" style="--s:${s}px;--bg:${bg};--fg:${fg};--bd:${bd};--r:${(Math.random()*30-15).toFixed(1)}deg;--d:${(2.2+Math.random()*2.5).toFixed(2)}s;--dl:-${(Math.random()*3).toFixed(2)}s">${CHO[ci]}</div>`;
     box.appendChild(w);tiles.push({el:w.firstChild,ci,full:false});
   }
+  relabelTiles();
   setInterval(()=>{
     if(!$('#home').classList.contains('on'))return;
     const t=tiles[Math.floor(Math.random()*tiles.length)];
