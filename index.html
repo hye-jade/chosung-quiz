@@ -286,6 +286,12 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 .rank .s{font-family:var(--disp);font-size:20px}
 .rank .d{font-size:12px;color:var(--grid);font-weight:700;min-width:44px;text-align:right}
 .answer{padding:14px 18px}
+.chatpanel h3 small{font-family:var(--body,inherit);font-size:12px;color:var(--ink2);font-weight:700;margin-left:6px}
+.chatpanel #gFeed{height:170px;min-height:0;flex:none;margin-bottom:10px;padding-right:4px}
+.chatpanel .ansrow{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 4px 4px 16px;gap:6px;flex-wrap:nowrap}
+.chatpanel #guess{border:none;font-size:20px;min-width:0}
+.actrow{display:flex;gap:8px;margin-top:10px}
+.actrow .btn{flex:1}
 .ansrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .btn.cheat{background:#fff4c2}
 .ansrow .lbl2{font-family:var(--disp);font-size:20px}
@@ -493,8 +499,8 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 #lobby .lcol:last-child .sheet:before{transform:rotate(2deg)}
 #game .right .sheet:first-child{transform:rotate(.8deg)}
 #game .right .sheet:first-child:before{left:30%}
-#game .feedbox{transform:rotate(-.7deg)}
-#game .feedbox:before{transform:rotate(3deg)}
+#game .chatpanel{transform:rotate(-.4deg)}
+#game .chatpanel:before{transform:rotate(3deg)}
 #game .answer:before{left:85%}
 #game .race:before{left:12%}
 #game .board{background-size:auto}
@@ -507,7 +513,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 #game .race{background-color:#dde8ff}
 #game .board{background-color:#fff6c9;background-image:linear-gradient(90deg,transparent 46px,rgba(214,61,42,.35) 46px,rgba(214,61,42,.35) 48px,transparent 48px),radial-gradient(ellipse 60% 55% at 50% 52%,rgba(255,255,255,.7),transparent 70%),linear-gradient(var(--gl) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--gl) 1.5px,transparent 1.5px);background-size:auto,auto,22px 22px,22px 22px}
 #game .right .sheet:first-child{background-color:#e0f4e8}
-#game .feedbox{background-color:#ffdce5}
+#game .chatpanel{background-color:#ffdce5}
 #game .answer{background-color:#dde8ff}
 #game .track{background:repeating-linear-gradient(90deg,rgba(255,255,255,.85) 0 14px,rgba(255,255,255,.55) 14px 28px)}
 @media (max-width:860px){#game .board{background-image:radial-gradient(ellipse 70% 55% at 50% 55%,rgba(255,255,255,.7),transparent 70%),linear-gradient(var(--gl) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--gl) 1.5px,transparent 1.5px);background-size:auto,22px 22px,22px 22px}}
@@ -537,7 +543,10 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
   #guess{font-size:18px}
   .ansmsg{font-size:12.5px;min-height:16px;margin-top:4px}
   #ansOnline{gap:6px}
-  #ansOnline .btn{font-size:13px;padding:6px 4px}
+  #ansOnline .btn{font-size:13px;padding:6px 12px}
+  .chatpanel #gFeed{height:120px}
+  .chatpanel #guess{font-size:16px}
+  .actrow .btn{font-size:13px;padding:6px 4px}
   .sheet h3{font-size:16px;margin-bottom:6px}
   .feedbox{max-height:170px}
   #gFeed{font-size:13px;min-height:40px}
@@ -596,7 +605,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
   .pencil{width:160px;height:22px}.ptip,.pbody,.pferrule,.peraser{height:22px}.ptip:before{height:22px}
   .stamp{width:110px;height:110px;font-size:20px;right:4%}
   .period{font-size:54px}
-  .feedbox{max-height:240px;order:-1}
+
   #ansOnline .lbl2{display:none}
   #ansOnline #guess{flex:1 1 100%}
   #ansOnline .btn{flex:1 1 0;padding:8px 6px}
@@ -663,13 +672,14 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
         <div id="gBoard" class="gboard"></div>
         <div id="gOverlay" class="overlay"></div>
       </div>
-      <div class="sheet answer">
+      <div class="sheet answer chatpanel">
+        <h3>낙서장 <small>정답도 채팅도 여기에!</small></h3>
+        <div id="gFeed"></div>
         <div id="ansOnline" class="ansrow">
-          <span class="lbl2">답:</span>
-          <input id="guess" maxlength="40" autocomplete="off" placeholder="정답을 써 보세요">
-          <button class="btn red" data-a="send">제출</button>
-          <button class="btn" data-a="hint" id="hintBtn">찬스</button><button class="btn cheat" data-a="cheat" id="cheatBtn">🔑</button><button class="btn ghost" data-a="skip" id="skipBtn">스킵</button>
+          <input id="guess" maxlength="40" autocomplete="off" placeholder="메시지 입력…">
+          <button class="btn red" data-a="send">보내기</button>
         </div>
+        <div class="actrow"><button class="btn" data-a="hint" id="hintBtn">찬스</button><button class="btn cheat" data-a="cheat" id="cheatBtn">🔑</button><button class="btn ghost" data-a="skip" id="skipBtn">스킵</button></div>
         <div id="judge" class="judge"></div><div style="display:none">
         </div>
         <div id="ansMsg" class="ansmsg"></div>
@@ -678,7 +688,6 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
     </div>
     <aside class="right">
       <div class="sheet"><h3>출석부</h3><div id="gScore"></div></div>
-      <div class="sheet feedbox"><h3>낙서장</h3><div id="gFeed"></div></div>
     </aside>
   </main>
 </section>
@@ -1082,13 +1091,13 @@ function wrongGuess(pid,txt){
   p.st.wrong++;pushFeed({k:'no',who:pid,txt:String(txt).slice(0,30)});broadcast();
 }
 /* 정답창 = 채팅창: 초성이 안 맞는 말은 낙서장 채팅으로 */
-function isTry(c,t){if(!c||!t)return false;const v=c.mods.includes('vowel');if(c.w.acc.includes(t))return true;return /^[가-힣]+$/.test(t)&&pat(t,v)===pat(c.w.a,v)}
+function isTry(c,t,raw){if(!c||!t)return false;if(raw!=null&&!/^[가-힣\s]+$/.test(String(raw).trim())&&!c.w.acc.includes(t))return false;const v=c.mods.includes('vowel');if(c.w.acc.includes(t))return true;return /^[가-힣]+$/.test(t)&&pat(t,v)===pat(c.w.a,v)}
 function guess(pid,text){
-  if(G.settings.mode==='marathon'&&G.phase==='q'&&G.mar){const m=G.mar[pid];if(m&&m.cur&&!isTry(m.cur,norm(text)))return chat(pid,text);return marGuess(pid,text)}
+  if(G.settings.mode==='marathon'&&G.phase==='q'&&G.mar){const m=G.mar[pid];if(m&&m.cur&&!isTry(m.cur,norm(text),text))return chat(pid,text);return marGuess(pid,text)}
   const g=G,c=g.cur;
   if(g.phase!=='q'||!c||c.cmap[pid])return chat(pid,text);
   const t=norm(text);if(!t)return;
-  if(!isTry(c,t))return chat(pid,text);
+  if(!isTry(c,t,text))return chat(pid,text);
   const v=c.mods.includes('vowel');
   if(c.w.acc.includes(t))return award(pid);
   const real=(ALLSET.has(t)||DICT.has(t))&&/^[가-힣]+$/.test(t)&&pat(t,v)===pat(c.w.a,v);
@@ -1662,8 +1671,8 @@ function renderGame(){
   {
     const done=c&&c.cmap&&c.cmap[myId];
     const can=S.phase==='q'&&!done&&me;
-    const wasDis=inp.disabled;inp.disabled=!me;if(wasDis&&can)focusGuess();const sb=document.querySelector('[data-a="send"]');sb.disabled=!me;sb.textContent=can?'제출':'전송';
-    inp.placeholder=can?'정답 또는 한마디':'한마디 하기…';
+    const wasDis=inp.disabled;inp.disabled=!me;if(wasDis&&can)focusGuess();const sb=document.querySelector('[data-a="send"]');sb.disabled=!me;sb.textContent='보내기';
+    inp.placeholder='메시지 입력…';
     const sk=c&&c.skips&&c.skips[myId];const kb=$('#skipBtn');kb.disabled=!can||sk;kb.textContent=st.mode==='marathon'?'스킵 ➡️':sk?'스킵함':'스킵';if(st.mode==='marathon')kb.disabled=!(S.phase==='q'&&me);
     const hb=$('#hintBtn');hb.textContent=`💡 찬스 ${S.hleft}/${S.hlim}`;hb.disabled=!can||!(S.hleft>0);
     if(st.mode==='marathon'){hb.disabled=!(S.phase==='q'&&me)||!(S.hleft>0)}
@@ -1672,7 +1681,7 @@ function renderGame(){
       if(done){const r=c.correct.find(x=>x.id===myId);msg.innerHTML=`<span class="yes">⭕ ${c.timed?c.cmap[myId]+'등으로 ':''}정답! +${r?r.pts:0}</span>${c.timed?' 다른 친구들을 기다리는 중…':''}`}
       else if(sk)msg.textContent='스킵했어요 · 모두 스킵하면 정답을 보여줘요';
       else if(lastWrong&&Date.now()-lastWrong.t<2600)msg.innerHTML=lastWrong.close?`<span class="close">🔺 아깝다! 「${esc(lastWrong.txt)}」 초성은 맞는데 정답은 아니에요</span>`:`<span class="nope">❌ 땡! 「${esc(lastWrong.txt)}」 아니에요</span> 다시 써 보세요`;
-      else msg.innerHTML=st.mode==='marathon'?(S.mprev?`직전 문제 정답: <b class="pa ${S.mprev.ok?'ok':''}">${esc(S.mprev.a)}</b> ${S.mprev.ok?'⭕':'➡️ 스킵'}`:'각자 다른 문제를 풀어요 · 모르면 스킵!'):me&&me.streak>=2?`🔥 ${me.streak}연속 정답 중!`:(c&&!c.timed?'먼저 맞히는 사람이 가져가요 · 모르겠으면 스킵':'초성이 맞으면 정답 도전, 아니면 낙서장에 채팅으로 가요');
+      else msg.innerHTML=st.mode==='marathon'?(S.mprev?`직전 문제 정답: <b class="pa ${S.mprev.ok?'ok':''}">${esc(S.mprev.a)}</b> ${S.mprev.ok?'⭕':'➡️ 스킵'}`:'각자 다른 문제를 풀어요 · 모르면 스킵!'):me&&me.streak>=2?`🔥 ${me.streak}연속 정답 중!`:(c&&!c.timed?'먼저 맞히는 사람이 가져가요 · 모르겠으면 스킵':'초성이 맞으면 정답으로, 아니면 그냥 채팅으로 올라가요');
     }else if(S.phase==='reveal')msg.textContent=`정답은 "${c?c.ans:''}"`;
     else msg.textContent='';
   }
@@ -1689,7 +1698,7 @@ function renderGame(){
     return `<div class="srow ${p.online?'':'off'}"><span class="n">${i+1}</span><span class="nm">${tagOf(p.id)}${p.id===myId?'<em>나</em>':''}${p.bot?'<em>🤖</em>':''}${p.streak>=2&&st.mode!=='marathon'?`<span class="streak">🔥 ${p.streak}연속</span>`:''}${ok?`<span class="mini">${ok}위</span>`:''}${!ok&&c&&c.skips&&c.skips[p.id]&&S.phase==='q'?'<em>스킵</em>':''}</span><span class="sc">${p.score}${dl}</span></div>`;
   }).join('');
   // feed
-  const fk=S.feed.length?S.feed[S.feed.length-1].id:0;if(fk!==renderGame.fk){renderGame.fk=fk;$('#gFeed').innerHTML=S.feed.slice().reverse().map(f=>{
+  const fk=S.feed.length?S.feed[S.feed.length-1].id:0;if(fk!==renderGame.fk){renderGame.fk=fk;const FE=$('#gFeed'),atBot=FE.scrollHeight-FE.scrollTop-FE.clientHeight<40;FE.innerHTML=S.feed.slice().map(f=>{
     if(f.k==='ok')return f.mar?`<div class="ok">${tagOf(f.who)} 🏃 한 문제 통과! <mark>+1</mark></div>`:`<div class="ok">${tagOf(f.who)} ${!S.settings.time?'':f.ord+'등 '}정답!${f.alt?` (${esc(f.alt)})`:''} <small class="sec">${f.sec!=null?f.sec+'초':''}</small> <mark>+${f.pts}</mark></div>`;
     if(f.k==='no')return `<div class="no">${tagOf(f.who)} <span class="wr">✗ ${esc(f.txt)}</span></div>`;
     if(f.k==='hint')return `<div class="hintf">${tagOf(f.who)} 💡 찬스 사용!</div>`;
@@ -1697,7 +1706,7 @@ function renderGame(){
     if(f.k==='chat')return `<div class="chat">${tagOf(f.who)} ${esc(f.txt)}</div>`;
     if(f.k==='close')return `<div class="close">${tagOf(f.who)} <u>${esc(f.txt)}</u> 아깝다!</div>`;
     return `<div class="sys">${esc(f.txt)}</div>`;
-  }).join('');}
+  }).join('');if(atBot||!renderGame.fs){FE.scrollTop=FE.scrollHeight;renderGame.fs=1}}
   renderRace();
   // final
   if(S.phase==='final')renderFinal();else $('#final').classList.remove('on');
