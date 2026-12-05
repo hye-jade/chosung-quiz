@@ -290,8 +290,9 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 .chatpanel #gFeed{height:170px;min-height:0;flex:none;margin-bottom:10px;padding-right:4px}
 .chatpanel .ansrow{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 4px 4px 16px;gap:6px;flex-wrap:nowrap}
 .chatpanel #guess{border:none;font-size:20px;min-width:0}
-.actrow{display:flex;gap:8px;margin-top:10px}
-.actrow .btn{flex:1}
+.actrow{display:flex;gap:8px;justify-content:center;padding:0 16px 14px 34px;position:relative;z-index:3}
+.actrow .btn{font-size:14px;padding:6px 16px}
+.actrow .btn.ghost{background:#fff}
 .ansrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .btn.cheat{background:#fff4c2}
 .ansrow .lbl2{font-family:var(--disp);font-size:20px}
@@ -546,7 +547,8 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
   #ansOnline .btn{font-size:13px;padding:6px 12px}
   .chatpanel #gFeed{height:120px}
   .chatpanel #guess{font-size:16px}
-  .actrow .btn{font-size:13px;padding:6px 4px}
+  .actrow{padding:0 8px 10px 22px;gap:6px}
+  .actrow .btn{flex:1;font-size:12.5px;padding:5px 4px}
   .sheet h3{font-size:16px;margin-bottom:6px}
   .feedbox{max-height:170px}
   #gFeed{font-size:13px;min-height:40px}
@@ -670,6 +672,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
           <div class="timer"><div class="pencil" id="pencil"><div class="ptip"><svg viewBox="0 0 30 26" preserveAspectRatio="none"><polygon points="30,1 30,25 1,13" fill="#f2cf9c" stroke="#1f1d1a" stroke-width="2" stroke-linejoin="round"/><polygon points="1,13 11,8.8 11,17.2" fill="#3a3631"/></svg></div><div class="pbody" id="pBody"></div><div class="pferrule"></div><div class="peraser"></div></div><div id="tNum" class="tnum"></div></div>
         </div>
         <div id="gBoard" class="gboard"></div>
+        <div class="actrow"><button class="btn" data-a="hint" id="hintBtn">찬스</button><button class="btn cheat" data-a="cheat" id="cheatBtn">🔑</button><button class="btn ghost" data-a="skip" id="skipBtn">스킵</button></div>
         <div id="gOverlay" class="overlay"></div>
       </div>
       <div class="sheet answer chatpanel">
@@ -679,7 +682,6 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
           <input id="guess" maxlength="40" autocomplete="off" placeholder="메시지 입력…">
           <button class="btn red" data-a="send">보내기</button>
         </div>
-        <div class="actrow"><button class="btn" data-a="hint" id="hintBtn">찬스</button><button class="btn cheat" data-a="cheat" id="cheatBtn">🔑</button><button class="btn ghost" data-a="skip" id="skipBtn">스킵</button></div>
         <div id="judge" class="judge"></div><div style="display:none">
         </div>
         <div id="ansMsg" class="ansmsg"></div>
