@@ -1044,7 +1044,7 @@ const PEER_OPTS={debug:1,config:{iceServers:[
   {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
   {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443'],username:'openrelayproject',credential:'openrelayproject'}
 ]}};
-function keepAlive(pr){pr.on('disconnected',()=>{if(!pr.destroyed)setTimeout(()=>{try{pr.reconnect()}catch(e){}},800)})}
+function keepAlive(pr){pr.on('disconnected',()=>{if(!pr.destroyed)setTimeout(()=>{try{pr.reconnect()}catch(e){}},800)});pr.on('error',e=>{if(e.type==='unavailable-id'&&mode==='host'&&peer===pr&&G&&G.code)demoteToClient()})}
 const PFX='chosung-quiz-';
 function setupHostPeer(pr){
   pr.on('connection',cn=>{
@@ -1076,7 +1076,7 @@ function hostOnline(){
   toast('방을 여는 중…');
   peer=new Peer(PFX+code,PEER_OPTS);keepAlive(peer);
   peer.on('open',()=>{
-    mode='host';myId='host';loadDict();newGame(code);addPlayer('host',name);ASSETS.host={av:ME.av,snd:ME.snd};
+    mode='host';myId='host';myNameStr=name;loadDict();newGame(code);addPlayer('host',name);ASSETS.host={av:ME.av,snd:ME.snd};
     history.replaceState(null,'','?room='+code);broadcast();
   });
   peer.on('error',e=>{if(e.type==='unavailable-id'&&mode!=='host'){peer.destroy();hostOnline()}else if(mode!=='host')toast('연결 실패: '+e.type)});
@@ -1092,9 +1092,27 @@ setInterval(()=>{
   }
   if(mode==='client'&&hostConn){
     try{hostConn.open&&hostConn.send({t:'p'})}catch(e){}
-    if(lastHeard&&now-lastHeard>7000){const cn=hostConn;hostConn=null;try{cn.close()}catch(e){}onHostLost()}
+    if(document.visibilityState==='visible'&&lastHeard&&now-lastHeard>7000){const cn=hostConn;hostConn=null;try{cn.close()}catch(e){}onHostLost()}
   }
 },2000);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible')return;
+  lastHeard=Date.now();
+  if(peer&&peer.disconnected&&!peer.destroyed){try{peer.reconnect()}catch(e){}}
+  if(mode==='client'&&(!hostConn||!hostConn.open)){reconn={tries:0};setTimeout(connectHost,400)}
+});
+function demoteToClient(){
+  if(mode!=='host'||!G)return;
+  const name=(G.players[myId]||{}).name||myNameStr||'나';
+  roomCode=G.code;myNameStr=name;
+  toast('다른 사람이 방장을 이어받았어요 · 다시 들어갈게요');
+  for(const k in conns)delete conns[k];
+  try{peer.destroy()}catch(e){}
+  G=null;mode=null;
+  peer=new Peer(PEER_OPTS);keepAlive(peer);
+  peer.on('open',id=>{myId=id;mode='client';reconn={tries:0};connectHost()});
+  peer.on('error',e=>{if(e.type==='peer-unavailable'&&reconn){if(++reconn.tries<14)return setTimeout(connectHost,1500);reconn=null;toast('방에 다시 연결하지 못했어요');setTimeout(goHome,1500)}});
+}
 function sayBye(){if(mode==='host')for(const cn of Object.values(conns)){try{cn.send({t:'bye'})}catch(e){}}}
 addEventListener('beforeunload',sayBye);addEventListener('pagehide',sayBye);
 function joinOnline(){
