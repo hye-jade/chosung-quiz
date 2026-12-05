@@ -210,7 +210,15 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 .cell.sp{background:transparent;border-color:var(--grid-soft)}
 .cell.rv{color:var(--blue);font-family:var(--body);font-weight:700;font-size:calc(var(--cs)*.52)}
 .cell.bl{position:relative}
-.cell.bl:after{content:'';position:absolute;inset:2px;border-radius:40% 55% 45% 60%;background:radial-gradient(circle at 40% 45%,#2b54a6 0 34%,rgba(43,84,166,.75) 35% 52%,rgba(43,84,166,.0) 70%),#fff;animation:blot 6s ease-in-out var(--bd,0s) infinite}
+.cell.bl:after{content:'';position:absolute;inset:var(--iin,2px);border-radius:var(--ir,40% 55% 45% 60%);transform:rotate(var(--irot,0deg));
+  background:radial-gradient(circle at var(--ix,40%) var(--iy,45%),var(--ic,#2b54a6) 0 34%,color-mix(in srgb,var(--ic,#2b54a6) 75%,transparent) 35% 52%,transparent 70%),
+    radial-gradient(circle at 82% 18%,var(--ic,#2b54a6) 0 7%,transparent 8%),radial-gradient(circle at 14% 84%,var(--ic,#2b54a6) 0 5%,transparent 6%),#fff;
+  animation:blot var(--idur,6s) ease-in-out var(--bd,0s) infinite}
+.cell.bl.ink-drip:after{background:radial-gradient(ellipse 45% 38% at 50% 38%,var(--ic) 0 60%,transparent 62%),linear-gradient(var(--ic),var(--ic)) 38% 60%/12% 34% no-repeat,linear-gradient(var(--ic),var(--ic)) 62% 55%/9% 40% no-repeat,radial-gradient(circle at 38% 94%,var(--ic) 0 7%,transparent 8%),#fff}
+.cell.bl.ink-star:after{clip-path:polygon(50% 0,61% 32%,96% 22%,70% 50%,98% 80%,62% 68%,50% 100%,38% 68%,4% 80%,30% 50%,4% 20%,39% 32%);background:var(--ic)}
+.cell.bl.ink-smear:after{border-radius:999px;inset:30% -4% 26% -4%;background:linear-gradient(90deg,transparent,var(--ic) 15% 85%,transparent),#fff;box-shadow:0 0 0 999px #fff inset;background-clip:padding-box}
+.cell.bl.ink-smear:after{box-shadow:none;background:linear-gradient(90deg,transparent 0,var(--ic) 14% 86%,transparent 100%)}
+.cell.bl.ink-smear{background:linear-gradient(#fff,#fff)}
 @keyframes blot{0%,58%{opacity:1;transform:scale(1)}68%,84%{opacity:0;transform:scale(.6)}94%,100%{opacity:1;transform:scale(1)}}
 .cell.ans{color:var(--blue);font-family:var(--body);font-weight:700;font-size:calc(var(--cs)*.55);animation:write .35s backwards}
 @keyframes write{from{opacity:0;transform:translateY(-6px)}}
@@ -745,9 +753,8 @@ async function loadDefs(){try{const r=await fetch('defs.json');if(r.ok)Object.as
   try{const r=await fetch('hints.json');if(r.ok)Object.assign(HINTS,await r.json())}catch(e){}}
 /* 사전 뜻에서 '모호한 한마디' 뽑기: 정의의 마지막 명사구 */
 function defKind(d){if(!d)return null;let t=d.replace(/[.…]+$/,'').trim();
-  let m=t.match(/(\S+ \S+)의 (하나|일종|한 가지|총칭)$/);if(m&&!m[1].includes('○'))return m[1]+'의 '+m[2];
-  const ws=t.split(' ');let k=ws.slice(-1)[0];if(k.length<2||k.includes('○'))return null;
-  if(k.length<=2&&ws.length>=2&&!ws[ws.length-2].includes('○')&&!/[는은을를한된인]$/.test(ws[ws.length-2]))k=ws.slice(-2).join(' ');
+  let m=t.match(/(\S+)의 (하나|일종|한 가지|총칭)$/);if(m&&!m[1].includes('○')&&m[1].length>=2)return m[1].replace(/[\d·]+/g,'');
+  const ws=t.split(' ');let k=ws.slice(-1)[0];if(k.length<2||k.includes('○')||/^(것|일|데|사람|말|중|수|때)$/.test(k)&&false)return null;
   return k===t?null:k}
 /* 단어별 힌트 사다리: 모호 → 구체 */
 function freeHint(c){if(c.len>2)return null;if(c.freeT===undefined){const l=hintLadder(c.w);c.freeT=l[0]||(DESC.get(c.w.a)?'📖 '+DESC.get(c.w.a):null)}return c.freeT}
@@ -755,9 +762,9 @@ function hintLadder(w){
   const H=HINTS[w.a];
   if(H&&H.length){const kind=H.filter(x=>x[0]==='kind'),tr=shuf(H.filter(x=>x[0]==='triv')),df=H.filter(x=>x[0]==='def');
     const d=defOf(w);
-    return [...kind.map(x=>'🌫️ 살짝만: 「'+x[1]+'」'),...tr.map(x=>'💬 '+x[1]),...df.map(x=>'📖 '+x[1]),...(d&&!df.length?['📖 뜻: '+d]:[])]}
+    return [...kind.map(x=>'🌫️ '+x[1]),...tr.map(x=>'💬 '+x[1]),...df.map(x=>'📖 '+x[1]),...(d&&!df.length?['📖 뜻: '+d]:[])]}
   const d=defOf(w);
-  if(d){const k=defKind(d);return [...(k?['🌫️ 살짝만: 「'+k+'」 같은 거예요']:[]),'📖 뜻: '+d]}
+  if(d){const k=defKind(d);return [...(k?['🌫️ '+k+' 종류예요']:[]),'📖 뜻: '+d]}
   return []
 }
 async function loadDict(){
@@ -1116,7 +1123,9 @@ function hint(pid){
     if(Math.random()<.08)lit.push('cat2');
     // 내용 힌트는 모호→구체 순서를 지키고, 글자 힌트는 그 사이 아무 데나 섞기
     const seq=lad.map(t=>({t:'txt',v:t}));
-    shuf(lit).forEach(x=>{const pos=seq.length?1+Math.floor(Math.random()*seq.length):0;seq.splice(Math.min(pos,seq.length),0,{t:x})});
+    const ls=shuf(lit);
+    if(seq.length&&ls.length){const x=ls.shift();seq.splice(1+Math.floor(Math.random()*seq.length),0,{t:x})}
+    ls.forEach(x=>seq.push({t:x}));
     c.hseq[pid]=seq;
   }
   const have=Object.assign({},c.revealed,c.hints[pid]||{});
@@ -1546,7 +1555,8 @@ function gridHTML(items,revealed,cls){
     if(x.sp)return '<div class="cell sp"></div>';
     if(revealed&&revealed[x.i]!=null)return `<div class="cell rv">${esc(revealed[x.i])}</div>`;
     const wc=wob?' '+WOBS[(x.i*7+items.length*3+(x.c||'').charCodeAt(0))%WOBS.length]:'';
-    if(x.b)return `<div class="cell bl${wc}" style="--bd:${(x.i*1.3)%5}s">${esc(x.c)}</div>`;
+    if(x.b){const k=x.i*7+(x.c||'').charCodeAt(0)+items.length*5,IC=['#2b54a6','#1f1d1a','#c8312b','#2e8a57','#7a3fb0','#d4831a'],IR=['40% 55% 45% 60%','60% 35% 55% 40%','50%','30% 70% 60% 40% / 50% 40% 60% 50%','45% 60% 35% 65% / 60% 45% 55% 40%'],SH=['','','','ink-drip','ink-star','ink-smear'];
+      return `<div class="cell bl ${SH[k%SH.length]}${wc}" style="--bd:${(k*0.37)%4}s;--idur:${4+(k%6)}s;--ic:${IC[(k>>1)%IC.length]};--ir:${IR[k%IR.length]};--irot:${(k*37)%360}deg;--ix:${30+(k*13)%40}%;--iy:${30+(k*17)%40}%">${esc(x.c)}</div>`}
     return `<div class="cell${wc}">${esc(x.c)}</div>`;
   }).join('')}</div>`;
   const mir=/\bmir\b/.test(cls||''),rvs=/\brvs\b/.test(cls||''),ent=/\benter\b/.test(cls||'');
