@@ -688,6 +688,9 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 .langseg button{border:0;background:none;font:inherit;font-size:12px;font-weight:800;padding:2px 9px;cursor:pointer;color:var(--ink2)}
 .langseg button.on{background:var(--marker);color:var(--ink)}
 body.en .sp-cells span{font-family:var(--disp)}
+.cell.vw{background:#fff7d6;color:#c8312b}
+.cell.vw.pop{animation:vwpop .5s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(var(--i)*.09s + .2s)}
+@keyframes vwpop{from{transform:scale(0) rotate(-20deg);opacity:0}}
 </style>
 </head>
 <body>
@@ -926,6 +929,9 @@ const MODS={
   mirror:{n:'거울',d:'글자가 좌우로 뒤집혀요',e:'🪞'},
   wobble:{n:'흔들흔들',d:'글자가 춤을 춰요',e:'〰'}
 };
+const MODS_EN={space:['Space Chaos','Spaces vanish or show up in odd places'],flash:['Flash','Letters show for 3 seconds, then only blink'],reverse:['Backwards','Letters are shown in reverse'],blind:['Ink Blots','Some letters are hidden by ink'],reveal:['Slow Reveal','Letters appear one by one over time'],nocat:['Secret Topic','The topic is kept secret'],mirror:['Mirror','Letters are mirrored'],wobble:['Wiggle','Letters dance around'],nospace:['No spaces',''],fakespace:['Odd spaces',''],vowel:['Vowels Only',''],init:['Initials','']};
+const modE=k=>LANG==='en'&&k==='vowel'?'🅰️':LABEL[k].e;
+const modN=k=>LANG==='en'&&MODS_EN[k]?MODS_EN[k][0]:LABEL[k].n,modD=k=>LANG==='en'&&MODS_EN[k]?MODS_EN[k][1]:(MODS[k]||{}).d||'';
 // 화면 표시용 (내부 규칙 이름)
 const LABEL=Object.assign({},MODS,{nospace:{n:'띄어쓰기 없음',e:'␣'},fakespace:{n:'엉뚱한 띄어쓰기',e:'␣'},vowel:{n:'모음 퀴즈',e:'ㅏ'},init:{n:'Initials',e:'🔠'}});
 const GAMEMODES_KO={classic:{n:'정석 초성퀴즈',d:''},vowel:{n:'모음 퀴즈',d:''},marathon:{n:'마라톤 5분',d:''}};
@@ -964,9 +970,12 @@ const SFX={
   combo(n){const base=[659,784,988,1175,1319];for(let i=0;i<Math.min(5,n);i++)tone(base[i],.12,'triangle',.09,i*.07)},
   boing(){if(muted)return;try{ensureAC();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(620,t+.18);o.frequency.exponentialRampToValueAtTime(240,t+.45);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.52)}catch(e){}}
 };
-/* 짧은 내레이션 (브라우저 한국어 음성, 없으면 조용히 생략) */
+/* 짧은 내레이션: 기기에 있는 음성 중 가장 자연스러운 것(Natural/Neural/Google/Siri 계열)을 골라 씀 */
+function bestVoice(){const vs=speechSynthesis.getVoices().filter(v=>LANG==='en'?/^en[-_](US|GB|AU)/i.test(v.lang):/^ko/i.test(v.lang));if(!vs.length)return null;
+  const score=v=>{const n=v.name;let s=0;if(/natural|neural|online/i.test(n))s+=10;if(/premium|enhanced/i.test(n))s+=8;if(/google/i.test(n))s+=6;if(/siri|samantha|ava|allison|aria|jenny|guy|yuna|sunhi|heami|injoon/i.test(n))s+=4;if(/compact|espeak/i.test(n))s-=10;if(!v.localService)s+=1;return s};
+  return vs.sort((a,b)=>score(b)-score(a))[0]}
 let lastSay=0;
-function say(t,en){if(muted||!('speechSynthesis' in window))return;if(LANG==='en'&&en)t=en;const now=Date.now();if(now-lastSay<1200)return;lastSay=now;try{const v=speechSynthesis.getVoices().find(v=>LANG==='en'?/^en/i.test(v.lang):/^ko/i.test(v.lang));if(!v)return;const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=LANG==='en'?'en-US':'ko-KR';u.rate=1.15;u.pitch=1.25;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(t,en){if(muted||!('speechSynthesis' in window))return;if(LANG==='en'&&en)t=en;const now=Date.now();if(now-lastSay<1200)return;lastSay=now;try{const v=bestVoice();if(!v)return;const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=LANG==='en'?'en-US':'ko-KR';u.rate=LANG==='en'?1.02:1.08;u.pitch=1.08;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ================= BGM (chiptune, generated) ================= */
@@ -1133,7 +1142,7 @@ function startRound(){
   const s=G.settings,pl=planOf(s);G.q=0;
   G.golden=s.mode!=='marathon'&&s.golden&&pl.rounds>1&&G.round===pl.rounds;
   G.phase='intro';G.phaseEnd=Date.now()+3400;G.cur=null;
-  pushFeed({k:'sys',txt:s.mode==='marathon'?'── 마라톤 시작 ──':`── ${G.round}교시 시작 ──`});
+  pushFeed({k:'sys',txt:s.lang==='en'?(s.mode==='marathon'?'── Marathon start ──':`── Round ${G.round} ──`):s.mode==='marathon'?'── 마라톤 시작 ──':`── ${G.round}교시 시작 ──`});
   broadcast();
 }
 function pickWord(){
@@ -1170,7 +1179,7 @@ function makeQ(w,mods,now,dur){
   const vdur=dur||Math.max(20000,syl.length*6000);
   const c={w,en,long:en?w.len>=12:w.len>=8,stars:starsOf(w),cat:w.cat,mods,items:build(w.a,mods),syl,len:en?w.len:syl.length,cells:syl.length,start:now,dur,vdur,end:dur?now+dur:Infinity,
     revealed:{},hints:{},hintN:{},correct:[],cmap:{},skips:{},rv:0,rvOrder:[],botPlan:[]};
-  if(mods.includes('reveal')){const R=Math.max(1,Math.min(syl.length-1,Math.floor(syl.length*.6)));c.rvOrder=shuf([...syl.keys()]).slice(0,R)}
+  if(mods.includes('reveal')){const pool=revealable(c,{});const R=Math.max(1,Math.min(en?pool.length:syl.length-1,Math.floor((en?pool.length:syl.length)*.6)));c.rvOrder=shuf(pool).slice(0,R)}
   return c;
 }
 function nextQuestion(){
@@ -1299,13 +1308,16 @@ async function fetchDesc(w){
 }
 function hintLimit(s){return s.mode==='marathon'?3:Math.max(2,Math.round(qTotal(s)/4))}
 function hintLeft(pid){const g=G;g.hused=g.hused||{};return hintLimit(g.settings)-(g.hused[pid]||0)}
+/* 공개해도 의미 있는 칸만: 영어 Vowel Drop은 모음이 붙은 칸, Vowels Only는 자음 칸, Initials는 단어 */
+function revealable(c,have){const k=kindOf(c.mods||[]);return [...c.syl.keys()].filter(i=>!(i in have)&&(!c.en||(k==='vowel'?!/^[AEIOU]$/.test(c.syl[i]):c.syl[i].length>1)))}
+const t$=(ko,en)=>LANG==='en'?en:ko;
 function cheatLimit(s){return s.mode==='marathon'?2:Math.max(1,Math.round(qTotal(s)/10))}
 function cheatLeft(pid){const g=G;g.cused=g.cused||{};return cheatLimit(g.settings)-(g.cused[pid]||0)}
 function cheat(pid){
   const g=G,mar=g.settings.mode==='marathon'&&g.mar,c=mar?(g.mar[pid]||{}).cur:g.cur;if(g.phase!=='q'||!c)return;
   if(cheatLeft(pid)<=0||c.cmap[pid]||!g.players[pid])return;
   const have=Object.assign({},c.revealed,c.hints[pid]||{});
-  const left=[...c.syl.keys()].filter(i=>!(i in have));if(left.length<=1)return;
+  const left=revealable(c,have);if(left.length<(c.en?1:2)){return}
   const i=left[Math.floor(Math.random()*left.length)];(c.hints[pid]=c.hints[pid]||{})[i]=c.syl[i];
   g.cused[pid]=(g.cused[pid]||0)+1;c.hintN[pid]=(c.hintN[pid]||0)+1;g.players[pid].st.hint++;
   pushFeed({k:'cheat',who:pid});broadcast();
@@ -1321,7 +1333,7 @@ function hint(pid){
     if(!lad.length&&DESC.get(c.w.a)&&informative(DESC.get(c.w.a)))lad=['📖 '+DESC.get(c.w.a)];
     const seq=[];
     // 과목이 가려진 문제에서만 과목을 힌트로
-    if(c.mods.includes('nocat'))seq.push({t:'txt',v:'🗂️ 과목: '+CATS[c.w.cat].n});
+    if(c.mods.includes('nocat'))seq.push({t:'txt',v:(c.en?'🗂️ Topic: ':'🗂️ 과목: ')+CATS[c.w.cat].n});
     lad.forEach(t=>seq.push({t:'txt',v:t}));
     // 띄어쓰기가 엉망인 문제에서만 진짜 띄어쓰기 알려주기
     if(c.mods.includes('space')&&/ /.test(c.w.a))seq.push({t:'struct'});
@@ -1330,12 +1342,12 @@ function hint(pid){
     c.hseq[pid]=seq;
   }
   const have=Object.assign({},c.revealed,c.hints[pid]||{});
-  const left=[...c.syl.keys()].filter(i=>!(i in have));
-  const nx=c.hseq[pid].shift()||{t:'letter'};let type=nx.t;
+  const left=revealable(c,have);
+  let nx=c.hseq[pid].shift()||{t:'letter'};while(nx.t==='txt'&&(c.pub||[]).includes(nx.v))nx=c.hseq[pid].shift()||{t:'letter'};let type=nx.t;
   if((type==='vowel2'||type==='batchim2')&&c.mods.includes('vowel'))type='letter';
   const add=t=>(c.htext[pid]=c.htext[pid]||[]).push(t);
   if(type==='txt')add(nx.v);
-  else if(type==='struct'&&c.en){add(`🧩 Real spacing: ${c.w.a.split(' ').map(x=>x.length).join(' / ')} letters`)}
+  else if(type==='struct'&&c.en){const ws=c.w.a.split(' ');add(`🧩 It's ${ws.length} word${ws.length>1?'s':''}: ${ws.map(x=>x.replace(/[^a-z]/g,'').length).join(' + ')} letters`)}
   else if(type==='struct'){const ps=c.w.a.split(' ');add(`🧩 진짜 띄어쓰기: ${ps.map(x=>x.length).join(' / ')}글자씩 끊어 읽어요`)}
   else if(type==='cat2'){const ex=shuf(BANK.filter(x=>x.cat===c.w.cat&&x.a!==c.w.a&&x.len>=2)).slice(0,2).map(x=>x.a);
     add(ex.length?`🗂️ 같은 과목의 다른 정답 예시: ${ex.join(', ')}`:`🗂️ 과목: ${CATS[c.w.cat].n}`)}
@@ -1348,8 +1360,8 @@ function hint(pid){
     const b=c.syl.map(s=>(s.charCodeAt(0)-0xAC00)%28>0);const n=b.filter(Boolean).length;
     add(n===0?'🧱 받침 있는 글자가 하나도 없어요':`🧱 받침 있는 글자: ${b.map((x,i)=>x?(i+1)+'번째':null).filter(Boolean).join(', ')}`);
   }else{
-    if(left.length<=1)return;
-    const i=left[Math.floor(Math.random()*left.length)];(c.hints[pid]=c.hints[pid]||{})[i]=c.syl[i];
+    if(left.length<(c.en?1:2)){if(c.en&&!(c.htext[pid]||[]).some(x=>x.startsWith('🔢')))add(`🔢 ${c.w.len} letters`);else return}
+    else{const i=left[Math.floor(Math.random()*left.length)];(c.hints[pid]=c.hints[pid]||{})[i]=c.syl[i]}
   }
   g.hused[pid]=(g.hused[pid]||0)+1;
   c.hintN[pid]=(c.hintN[pid]||0)+1;g.players[pid].st.hint++;
@@ -1376,7 +1388,7 @@ function endQuestion(){
   const g=G,c=g.cur;
   for(const id of g.order)if(!c.cmap[id])g.players[id].streak=0;
   const act=g.order.filter(id=>g.players[id].online);
-  if(!c.correct.length){pushFeed({k:'sys',txt:`아무도 못 맞힘: ${c.w.a}`});pushFeed({k:'ev',ev:'allmiss'})}
+  if(!c.correct.length){pushFeed({k:'sys',txt:c.en?`Nobody got: ${c.w.a}`:`아무도 못 맞힘: ${c.w.a}`});pushFeed({k:'ev',ev:'allmiss'})}
   else if(act.length>=2&&act.every(id=>c.cmap[id]))pushFeed({k:'ev',ev:'allok'});
   g.phase='reveal';g.phaseEnd=Date.now()+(g.settings.mode==='marathon'?1800:c.dur?5500:3800);broadcast();
 }
@@ -1399,12 +1411,16 @@ function rescue(c,now){
   if(c.correct.length)return;
   const D=Math.min(c.end-c.start,90000),el=now-c.start;c.pubN=c.pubN||0;
   if(c.pubN===0&&el>=D*.6){
-    c.pubN=1;const L=hintLadder(c.w,c.mods).filter(x=>x!==c.freeT);let t=L.find(x=>x.startsWith('💬'))||L.find(x=>x.startsWith('📖'))||L[0];
-    if(!t){const i=0;t=c.en?`🔤 Starts with "${c.syl[0]}"`:`🔤 첫 글자의 모음은 「${jung(c.syl[i])}」`}
-    c.pub=[t];pushFeed({k:'sys',txt:'📢 다들 어려워해서 힌트 공개!'});dirty=true;
+    c.pubN=1;const seen=new Set([c.freeT,...Object.values(c.htext||{}).flat()]);
+    const L=hintLadder(c.w,c.mods).filter(x=>!seen.has(x));let t=L.find(x=>x.startsWith('💬'))||L.find(x=>x.startsWith('📖'))||L[0];
+    if(!t){const sv=[...seen].filter(Boolean).join('\n');const vs=(c.w.a.toUpperCase().match(/[AEIOU]/g)||[]);
+      const lit=c.en?[!/🔤 Vowels/.test(sv)&&kindOf(c.mods)==='cho'&&vs.length?`🔤 Vowels in order: ${vs.join(' · ')}`:null,!/🔢/.test(sv)?`🔢 ${c.w.len} letters`:null,`🔤 Starts with "${c.w.a.slice(0,2).toUpperCase()}"`]
+        :[`🔤 첫 글자의 모음은 「${jung(c.syl[0])}」`,`🔤 마지막 글자의 모음은 「${jung(c.syl[c.syl.length-1])}」`];t=lit.find(x=>x&&!seen.has(x)&&!sv.includes(x))}
+    if(!t){c.pubN=1;return}
+    c.pub=[t];pushFeed({k:'sys',txt:c.en?'📢 Tough one! Here is a hint':'📢 다들 어려워해서 힌트 공개!'});dirty=true;
   }else if(c.pubN===1&&el>=D*.8){
-    c.pubN=2;const left=[...c.syl.keys()].filter(i=>!(i in c.revealed));
-    if(left.length>=3){const i=left[Math.floor(Math.random()*left.length)];c.revealed[i]=c.syl[i];pushFeed({k:'sys',txt:'📢 한 글자 더 공개!'});dirty=true}
+    c.pubN=2;const left=revealable(c,c.revealed);
+    if(left.length>=(c.en?1:3)){const i=left[Math.floor(Math.random()*left.length)];c.revealed[i]=c.syl[i];pushFeed({k:'sys',txt:c.en?'📢 One more letter revealed!':'📢 한 글자 더 공개!'});dirty=true}
   }
 }
 setInterval(()=>{
@@ -1696,7 +1712,7 @@ function boardToast(f){
 }
 function judge(ok,f){
   const j=$('#judge');j.className='judge';void j.offsetWidth;
-  j.innerHTML=ok==='close'?`<div class="tri"></div><b>아깝다!<small>초성은 맞아요</small></b>`:ok?`<div class="o"></div><b>정답!${f.alt?'<small>4글자 이상은 같은 초성 단어도 인정!</small>':''}</b>`:`<div class="x"></div><b>땡!</b>`;
+  j.innerHTML=ok==='close'?`<div class="tri"></div><b>${t$('아깝다!','So close!')}<small>${t$('초성은 맞아요','Real word, but not this one')}</small></b>`:ok?`<div class="o"></div><b>${t$('정답!','Correct!')}${f.alt?`<small>${t$('4글자 이상은 같은 초성 단어도 인정!','')}</small>`:''}</b>`:`<div class="x"></div><b>${t$('땡!','Nope!')}</b>`;
   {const bd=document.querySelector('#game .board');if(bd){const r=bd.getBoundingClientRect();j.style.left=(r.left+r.width/2)+'px';j.style.top=(r.top+r.height*.45)+'px'}}
   j.className='judge on '+(ok==='close'?'cl':ok?'ok':'no');clearTimeout(judgeT);judgeT=setTimeout(()=>j.className='judge',1100);
 }
@@ -1708,14 +1724,14 @@ function render(){
   // sounds & feed effects
   for(const f of S.feed){if(f.id<=lastFid)continue;
     if(f.k==='ev'&&Date.now()-(f.t||Date.now())<8000){
-      if(f.ev==='allmiss'){setTimeout(()=>SFX.wahwah(),300);setTimeout(()=>say(pick(['아무도 못 맞혔어요','이걸 다 틀리다니','다들 어디 갔어요','에이 이건 너무했다']),pick(['Nobody got it!','Oh no, everybody missed!','Wow, that was a tough one!'])),1500);boardFx('😵','아무도 못 맞혔다!')}
-      if(f.ev==='allok'){SFX.fanfare();setTimeout(()=>say(pick(['전원 정답','다들 천재','완벽해요']),pick(['Everyone got it!','You are all geniuses!','Perfect!'])),900);boardFx('🎉','전원 정답!')}
+      if(f.ev==='allmiss'){setTimeout(()=>SFX.wahwah(),300);setTimeout(()=>say(pick(['아무도 못 맞혔어요','이걸 다 틀리다니','다들 어디 갔어요','에이 이건 너무했다']),pick(['Nobody got it!','Oh no, everybody missed!','Wow, that was a tough one!'])),1500);boardFx('😵',LANG==='en'?'Nobody got it!':'아무도 못 맞혔다!')}
+      if(f.ev==='allok'){SFX.fanfare();setTimeout(()=>say(pick(['전원 정답','다들 천재','완벽해요']),pick(['Everyone got it!','You are all geniuses!','Perfect!'])),900);boardFx('🎉',LANG==='en'?'Everyone got it!':'전원 정답!')}
     }
     if(f.k==='ok'&&f.who===myId){const me=S.players.find(p=>p.id===myId);if(me&&me.streak>=3){setTimeout(()=>SFX.combo(me.streak),700);if(me.streak===3||me.streak===5||me.streak%10===0)setTimeout(()=>say(me.streak+'연속',me.streak+' in a row!'),1400)}}
     if(f.k==='ok'&&f.ord===1&&!f.mar&&f.who!==myId&&Math.random()<.35)setTimeout(()=>SFX.boing(),300);
     if(f.k==='ok'){if(f.who===myId){SFX.ding();setTimeout(()=>playSnd(myId),520);judge(true,f)}else if(!f.mar){SFX.ding(.09);setTimeout(()=>playSnd(f.who),520);boardToast(f)}else{SFX.ding(.07);setTimeout(()=>playSnd(f.who,.8),450)}}
-    if(f.k==='close'&&f.who===myId){SFX.other();judge('close',f);lastWrong={txt:f.txt,t:Date.now(),close:1};$('#ansMsg').innerHTML=`<span class="close">🔺 아깝다! 「${esc(f.txt)}」 초성은 맞는데 정답은 아니에요</span>`;const el=$('#guess');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
-    if(f.k==='no'&&f.who===myId){SFX.bad();judge(false,f);lastWrong={txt:f.txt,t:Date.now()};$('#ansMsg').innerHTML=`<span class="nope">❌ 땡! 「${esc(f.txt)}」 아니에요</span> 다시 써 보세요`;setTimeout(()=>S&&S.phase==='q'&&render(),2700);const el=$('#guess');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+    if(f.k==='close'&&f.who===myId){SFX.other();judge('close',f);lastWrong={txt:f.txt,t:Date.now(),close:1};$('#ansMsg').innerHTML=t$(`<span class="close">🔺 아깝다! 「${esc(f.txt)}」 초성은 맞는데 정답은 아니에요</span>`,`<span class="close">🔺 So close! "${esc(f.txt)}" is a real word, but not the answer</span>`);const el=$('#guess');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+    if(f.k==='no'&&f.who===myId){SFX.bad();judge(false,f);lastWrong={txt:f.txt,t:Date.now()};$('#ansMsg').innerHTML=t$(`<span class="nope">❌ 땡! 「${esc(f.txt)}」 아니에요</span> 다시 써 보세요`,`<span class="nope">❌ Nope! "${esc(f.txt)}" isn't it</span> Try again`);setTimeout(()=>S&&S.phase==='q'&&render(),2700);const el=$('#guess');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
   }
   if(S.feed.length)lastFid=Math.max(lastFid,S.feed[S.feed.length-1].id);
   playTrack(S.phase==='lobby'?'lobby':(S.phase==='break'||S.phase==='final')?'rest':'game');
@@ -1757,14 +1773,14 @@ function renderLobby(){
       <div class="lbl">모드</div>
       <div class="presets ${s.lang==='en'?'four':'three'}">${Object.entries(gameModes(s.lang)).map(([k,m])=>`<button class="preset ${s.mode===k?'on':''}" data-a="gmode" data-k="${k}"><b>${m.n}</b>${m.d?`<small>${m.d}</small>`:''}</button>`).join('')}</div>
       <div class="lbl">규칙</div>
-      <div class="modgrid"><button class="mod rand ${s.randRules?'on':''}" data-a="tog" data-k="randRules"><span class="e">🎲</span><b>랜덤 규칙</b><i class="sw"></i><small>가끔씩만 깜짝 규칙이 나와요${s.rules.length?' (켜 둔 것 중에서)':''}</small></button>${Object.entries(MODS).map(([k,m])=>`<button class="mod ${s.rules.includes(k)?'on':''}" data-a="rule" data-k="${k}"><span class="e">${m.e}</span><b>${m.n}</b><i class="sw"></i><small>${m.d}</small></button>`).join('')}</div>
+      <div class="modgrid"><button class="mod rand ${s.randRules?'on':''}" data-a="tog" data-k="randRules"><span class="e">🎲</span><b>${t$('랜덤 규칙','Random rules')}</b><i class="sw"></i><small>${t$('가끔씩만 깜짝 규칙이 나와요','Surprise rules pop up now and then')}${s.rules.length?t$(' (켜 둔 것 중에서)',' (from the ones you turned on)'):''}</small></button>${Object.entries(MODS).map(([k,m])=>`<button class="mod ${s.rules.includes(k)?'on':''}" data-a="rule" data-k="${k}"><span class="e">${m.e}</span><b>${modN(k)}</b><i class="sw"></i><small>${modD(k)}</small></button>`).join('')}</div>
       ${host?`<button class="disc" data-a="ui" data-k="adv">${UI.adv?'세부 설정 접기 ▴':'세부 설정 ▾'}</button>`:''}
       ${host&&UI.adv?`<div class="advbox">
       <div class="lbl">과목 ${(()=>{const BASECATS=baseCats(s.lang),allK=[...catKeys(s.lang),...((s.custom||[]).length&&s.lang!=='en'?['custom']:[])],st=!s.cats.length?'none':allK.every(k=>s.cats.includes(k))?'all':(s.cats.filter(k=>k!=='custom').length===BASECATS.length&&BASECATS.every(k=>s.cats.includes(k)))?'base':'';
         return `<span class="seg3">${[['none','전체 해제','catNone'],['base','기본','catBase'],['all','전체 선택','catAll']].map(([k,l,a])=>`<button class="${st===k?'on':''}" data-a="${a}">${l}</button>`).join('')}</span>`})()}</div>
       <div class="chips">${[...catKeys(s.lang),...((s.custom||[]).length&&s.lang!=='en'?['custom']:[])].map(k=>chip(s.cats.includes(k),'cat',k,'',CATS[k].e+' '+CATS[k].n)).join('')}</div>
       <div class="lbl">단어 난이도</div>
-      <div class="chips">${Object.entries(DIFF).map(([k,v])=>chip((s.diff||'normal')===k,'set','diff',k,v.n)).join('')}</div>
+      <div class="chips">${Object.entries(DIFF).map(([k,v])=>chip((s.diff||'normal')===k,'set','diff',k,s.lang==='en'?{easy:'Easy ★1-2',normal:'Normal ★1-4',hard:'Hard (all)'}[k]:v.n)).join('')}</div>
       ${mar?'':`<div class="lbl">문제 수</div>
       <div class="chips">${[10,20,30,40,50].map(n=>chip(s.qn===n,'set','qn',n,n+'문제')).join('')}</div>
       <div class="lbl">제한 시간</div>
@@ -1785,23 +1801,28 @@ function renderLobby(){
 
 function cellSize(n){const per=Math.min(n,10);const px=Math.min(92,Math.floor(660/per));return `min(${px}px, calc((100vw - 80px) / ${per}), var(--cmax,17vw))`}
 const WOBS=['','w-float','w-sink','w-buzz','w-spin','w-jelly'];
+/* 영어: 공개된 칸(자음+모음 묶음)을 한 글자씩 칸으로 펼치기 */
+function splitUnit(u,c,rev){const s=String(u),k=Math.max(0,s.indexOf(c));const L=[...s].map((ch,j)=>({ch,main:j===k}));return rev?L.reverse():L}
 function gridHTML(items,revealed,cls){
-  const wob=/\bwob\b/.test(cls||'');
-  const g=`<div class="wgrid ${cls}" id="wgrid" style="--cs:${cellSize(items.length)}">${items.map(x=>{
+  const wob=/\bwob\b/.test(cls||''),rvs=/\brvs\b/.test(cls||'');
+  const ncell=items.reduce((n,x)=>n+((!x.sp&&revealed&&revealed[x.i]!=null&&isEnText(revealed[x.i]))?String(revealed[x.i]).length:1),0);
+  const g=`<div class="wgrid ${cls}" id="wgrid" style="--cs:${cellSize(ncell)}">${items.map(x=>{
     if(x.sp)return '<div class="cell sp"></div>';
-    if(revealed&&revealed[x.i]!=null){const rv=String(revealed[x.i]);return `<div class="cell rv"${rv.length>1?` style="font-size:calc(var(--cs)*${(0.62/Math.min(rv.length,4)*1.5).toFixed(2)})"`:''}>${esc(rv)}</div>`}
+    if(revealed&&revealed[x.i]!=null){const rv=String(revealed[x.i]);
+      if(rv.length>1&&isEnText(rv))return splitUnit(rv,x.c,rvs).map(o=>`<div class="cell ${o.main?'rv':'rv vw'}">${esc(o.ch)}</div>`).join('');
+      return `<div class="cell rv">${esc(rv)}</div>`}
     const wc=wob?' '+WOBS[(x.i*7+items.length*3+(x.c||'').charCodeAt(0))%WOBS.length]:'';
     if(x.b){const k=x.i*7+(x.c||'').charCodeAt(0)+items.length*5,IC=['#2b54a6','#1f1d1a','#c8312b','#2e8a57','#7a3fb0','#d4831a'],IR=['40% 55% 45% 60%','60% 35% 55% 40%','50%','30% 70% 60% 40% / 50% 40% 60% 50%','45% 60% 35% 65% / 60% 45% 55% 40%'],SH=['','','','ink-drip','ink-star','ink-smear'];
       return `<div class="cell bl ${SH[k%SH.length]}${wc}" style="--bd:${(k*0.37)%4}s;--idur:${4+(k%6)}s;--ic:${IC[(k>>1)%IC.length]};--ir:${IR[k%IR.length]};--irot:${(k*37)%360}deg;--ix:${30+(k*13)%40}%;--iy:${30+(k*17)%40}%">${esc(x.c)}</div>`}
     return `<div class="cell${wc}">${esc(x.c)}</div>`;
   }).join('')}</div>`;
-  const mir=/\bmir\b/.test(cls||''),rvs=/\brvs\b/.test(cls||''),ent=/\benter\b/.test(cls||'');
+  const mir=/\bmir\b/.test(cls||''),ent=/\benter\b/.test(cls||'');
   let out=g;
   if(rvs){const right=mir;out=`<div class="revwrap">${g}<svg class="revarrow ${right?'r':''}" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M292 10 C 220 34, 80 34, 14 16" fill="none" stroke="#e8505b" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/><path d="M28 6 L 10 16 L 28 28" fill="none" stroke="#e8505b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="292" cy="10" r="5" fill="#e8505b"/></svg><div class="revnote">${right?'→ 이쪽으로 읽어요':'← 끝 글자부터 거꾸로 읽어요'}</div></div>`}
   if(mir)out=`<div class="mirror ${ent?'enter':''}"><div class="mglass">${out}<div class="mshine"></div></div><div class="mlabel">🪞 거울에 비친 글자</div></div>`;
   return out;
 }
-function modBadges(ms){return ms.map(k=>`<span class="mbadge">${LABEL[k].e} ${LABEL[k].n}</span>`).join('')}
+function modBadges(ms){return ms.map(k=>`<span class="mbadge">${modE(k)} ${modN(k)}</span>`).join('')}
 
 function renderGame(){
   const c=S.cur,host=isHost(),st=S.settings;
@@ -1828,13 +1849,15 @@ function renderGame(){
     if(S.phase==='q'&&c){
       const cls=[c.mods.includes('mirror')?'mir':'',c.mods.includes('wobble')?'wob':'',c.mods.includes('reverse')?'rvs':'',fresh?'enter':''].join(' ');
       const rs=c.mods.filter(k=>!(k==='vowel'&&st.mode==='vowel')&&k!=='init');
-      B.innerHTML=((rs.length||c.long)?`<div class="qrules">${c.long?'<span class="qrule long">🎉 긴 문제 보너스 · 점수 2배</span>':''}${rs.map(k=>`<span class="qrule">${LABEL[k].e} ${LABEL[k].n}</span>`).join('')}</div>`:'')+gridHTML(c.items,c.revealed,cls)+`<div class="flashnote" id="flashNote">${c.mods.includes('flash')?'⚡ 잘 보세요!':''}</div>`+((c.free||(c.htext&&c.htext.length)||(c.pubh&&c.pubh.length))?`<div class="hints">${c.free?`<div class="hint free">${esc(c.free)}</div>`:''}${(c.pubh||[]).map(t=>`<div class="hint pub new">📢 ${esc(t)}</div>`).join('')}${(c.htext||[]).map((t,i)=>`<div class="hint ${i===c.htext.length-1?'new':''}">${esc(t)}</div>`).join('')}</div>`:'');
+      B.innerHTML=((rs.length||c.long)?`<div class="qrules">${c.long?`<span class="qrule long">${t$('🎉 긴 문제 보너스 · 점수 2배','🎉 Long answer bonus · double points')}</span>`:''}${rs.map(k=>`<span class="qrule">${modE(k)} ${modN(k)}</span>`).join('')}</div>`:'')+gridHTML(c.items,c.revealed,cls)+`<div class="flashnote" id="flashNote">${c.mods.includes('flash')?'⚡ 잘 보세요!':''}</div>`+((c.free||(c.htext&&c.htext.length)||(c.pubh&&c.pubh.length))?`<div class="hints">${c.free?`<div class="hint free">${esc(c.free)}</div>`:''}${(c.pubh||[]).map(t=>`<div class="hint pub new">📢 ${esc(t)}</div>`).join('')}${(c.htext||[]).map((t,i)=>`<div class="hint ${i===c.htext.length-1?'new':''}">${esc(t)}</div>`).join('')}</div>`:'');
     }else if((S.phase==='reveal'||S.phase==='break'||S.phase==='final')&&c&&c.ans){
       const v=c.mods.includes('vowel');let i=0;
-      const U=unitize(c.ans,kindOf(c.mods||[]));
-      const cells=U.map(x=>x.sp?'<div class="cell sp"></div>':`<div class="cell fl${x.u.length>1?' wide':''}" style="--i:${i++}"><span class="f">${esc(x.c)}</span><span class="b">${esc(x.u)}</span></div>`).join('');
+      const U=unitize(c.ans,kindOf(c.mods||[])),enA=isEnText(c.ans);let nc=0;
+      const cells=U.map(x=>{if(x.sp){nc++;return '<div class="cell sp"></div>'}
+        if(enA&&x.u.length>1)return splitUnit(x.u,x.c,false).map(o=>{nc++;return o.main?`<div class="cell fl" style="--i:${i++}"><span class="f">${esc(x.c)}</span><span class="b">${esc(o.ch)}</span></div>`:`<div class="cell vw pop" style="--i:${i++}">${esc(o.ch)}</div>`}).join('');
+        nc++;return `<div class="cell fl" style="--i:${i++}"><span class="f">${esc(x.c)}</span><span class="b">${esc(x.u)}</span></div>`}).join('');
       const w=c.correct[0];
-      B.innerHTML=`<div class="wgrid rev" style="--cs:${cellSize(U.length)}">${cells}</div>
+      B.innerHTML=`<div class="wgrid rev" style="--cs:${cellSize(nc)}">${cells}</div>
         <div class="winner ${w?'':'none'}">${w?`🥇 <span class="tag" style="--c:${colorOf(w.id)}">${esc(nameOf(w.id))}</span>!`:'아무도 못 맞혔어요'}</div>
         ${S.phase==='reveal'?`<div class="stamp ${w?'':'blue'}">${w?'참<br>잘했어요':'다음엔<br>꼭!'}</div>`:''}`;
     }else B.innerHTML='';
@@ -1843,11 +1866,16 @@ function renderGame(){
     O.classList.add('on');
     const rl=(st.randRules?[]:st.rules).concat(st.mode==='vowel'?['vowel']:[]);
     const rules=(st.randRules?'<div class="rulecard"><b>🎲 랜덤 규칙</b><small>가끔 깜짝 규칙이 나와요!</small></div>':'')+(rl.length?rl.map(k=>`<div class="rulecard"><b>${LABEL[k].e} ${LABEL[k].n}</b><small>${(MODS[k]||{d:'초성 대신 모음을 보고 맞혀요'}).d}</small></div>`).join(''):'');
-    O.innerHTML=st.mode==='marathon'?`<div class="period">마라톤<small>5분 동안 많이 맞히기</small></div><div class="rulecards">${rules}</div><div class="hand">곧 시작해요…</div>`
+    const ENM={classic:['🔡 Vowel Drop','All the vowels are gone. Guess the word!'],vowel:['🅰️ Vowels Only','Only the vowels are shown'],initials:['🔠 Initials','Only the first letter of each word'],marathon:['🔡 Vowel Drop','All the vowels are gone. Guess the word!']};
+    const modeCard=st.lang==='en'?`<div class="rulecard"><b>${ENM[st.mode][0]}</b><small>${ENM[st.mode][1]}</small></div>`:'';
+    if(st.lang==='en'){const rl2=(st.randRules?[]:st.rules);const rules2=modeCard+(st.randRules?'<div class="rulecard"><b>🎲 Random rules</b><small>Surprise rules now and then!</small></div>':'')+rl2.map(k=>`<div class="rulecard"><b>${modE(k)} ${modN(k)}</b><small>${modD(k)}</small></div>`).join('');
+      O.innerHTML=st.mode==='marathon'?`<div class="period">Marathon<small>Answer as many as you can in 5 minutes</small></div><div class="rulecards">${rules2}</div><div class="hand">Starting soon…</div>`
+        :`<div class="period">Round ${S.round}<small>${S.round===S.rounds&&S.rounds>1?'Final round':GAMEMODES_EN[st.mode].n}</small></div>${S.golden?'<div class="goldline">🔔 Golden Bell round · double points</div>':''}<div class="rulecards">${rules2}</div><div class="hand">Starting soon…</div>`}
+    else O.innerHTML=st.mode==='marathon'?`<div class="period">마라톤<small>5분 동안 많이 맞히기</small></div><div class="rulecards">${rules}</div><div class="hand">곧 시작해요…</div>`
       :`<div class="period">${S.round}교시<small>${S.round===S.rounds&&S.rounds>1?'마지막 교시':(rl.length||st.randRules?'오늘의 규칙':'정석 초성퀴즈')}</small></div>${S.golden?'<div class="goldline">🔔 골든벨 교시 · 모든 점수 2배</div>':''}<div class="rulecards">${rules}</div><div class="hand">곧 시작해요…</div>`;
   }else if(S.phase==='break'){
     O.classList.add('on');
-    O.innerHTML=`<div class="period">쉬는 시간<small>${S.round}교시 끝 · 다음은 ${S.round+1}교시</small></div>${rankHTML()}<div class="hand" id="breakCnt"></div>`;
+    O.innerHTML=`<div class="period">${t$('쉬는 시간','Break time')}<small>${t$(`${S.round}교시 끝 · 다음은 ${S.round+1}교시`,`Round ${S.round} over · next up: Round ${S.round+1}`)}</small></div>${rankHTML()}<div class="hand" id="breakCnt"></div>`;
   }
   // answer area
   const me=S.players.find(p=>p.id===myId);
@@ -1862,11 +1890,12 @@ function renderGame(){
     if(st.mode==='marathon'){hb.disabled=!(S.phase==='q'&&me)||!(S.hleft>0)}
     const cb=$('#cheatBtn');cb.textContent=`🔑 한 글자 ${S.cleft}/${S.clim}`;cb.title='치트키: 글자 하나 바로 공개 (맞히면 1점)';cb.disabled=!(S.phase==='q'&&me&&(st.mode==='marathon'||!done))||!(S.cleft>0);
     if(S.phase==='q'){
-      if(done){const r=c.correct.find(x=>x.id===myId);msg.innerHTML=`<span class="yes">⭕ ${c.timed?c.cmap[myId]+'등으로 ':''}정답! +${r?r.pts:0}</span>${c.timed?' 다른 친구들을 기다리는 중…':''}`}
-      else if(sk)msg.textContent='스킵했어요 · 모두 스킵하면 정답을 보여줘요';
-      else if(lastWrong&&Date.now()-lastWrong.t<2600)msg.innerHTML=lastWrong.close?`<span class="close">🔺 아깝다! 「${esc(lastWrong.txt)}」 초성은 맞는데 정답은 아니에요</span>`:`<span class="nope">❌ 땡! 「${esc(lastWrong.txt)}」 아니에요</span> 다시 써 보세요`;
-      else msg.innerHTML=st.mode==='marathon'?(S.mprev?`직전 문제 정답: <b class="pa ${S.mprev.ok?'ok':''}">${esc(S.mprev.a)}</b> ${S.mprev.ok?'⭕':'➡️ 스킵'}`:''):me&&me.streak>=2?`🔥 ${me.streak}연속 정답 중!`:(c&&!c.timed?'먼저 맞히는 사람이 가져가요 · 모르겠으면 스킵':'');
-    }else if(S.phase==='reveal')msg.textContent=`정답은 "${c?c.ans:''}"`;
+      const ORD=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
+      if(done){const r=c.correct.find(x=>x.id===myId);msg.innerHTML=t$(`<span class="yes">⭕ ${c.timed?c.cmap[myId]+'등으로 ':''}정답! +${r?r.pts:0}</span>${c.timed?' 다른 친구들을 기다리는 중…':''}`,`<span class="yes">⭕ Correct${c.timed?' ('+ORD(c.cmap[myId])+')':''}! +${r?r.pts:0}</span>${c.timed?' Waiting for the others…':''}`)}
+      else if(sk)msg.textContent=t$('스킵했어요 · 모두 스킵하면 정답을 보여줘요','Skipped · the answer shows when everyone skips');
+      else if(lastWrong&&Date.now()-lastWrong.t<2600)msg.innerHTML=lastWrong.close?t$(`<span class="close">🔺 아깝다! 「${esc(lastWrong.txt)}」 초성은 맞는데 정답은 아니에요</span>`,`<span class="close">🔺 So close! "${esc(lastWrong.txt)}" is a real word, but not the answer</span>`):t$(`<span class="nope">❌ 땡! 「${esc(lastWrong.txt)}」 아니에요</span> 다시 써 보세요`,`<span class="nope">❌ Nope! "${esc(lastWrong.txt)}" isn't it</span> Try again`);
+      else msg.innerHTML=st.mode==='marathon'?(S.mprev?`${t$('직전 문제 정답:','Last answer:')} <b class="pa ${S.mprev.ok?'ok':''}">${esc(S.mprev.a)}</b> ${S.mprev.ok?'⭕':t$('➡️ 스킵','➡️ skipped')}`:''):me&&me.streak>=2?t$(`🔥 ${me.streak}연속 정답 중!`,`🔥 ${me.streak} in a row!`):(c&&!c.timed?t$('먼저 맞히는 사람이 가져가요 · 모르겠으면 스킵','First correct answer wins · skip if stuck'):'');
+    }else if(S.phase==='reveal')msg.textContent=t$(`정답은 "${c?c.ans:''}"`,`The answer was "${c?c.ans:''}"`);
     else msg.textContent='';
   }
   // host controls
@@ -1883,13 +1912,13 @@ function renderGame(){
   }).join('');
   // feed
   const fk=S.feed.length?S.feed[S.feed.length-1].id:0;if(fk!==renderGame.fk){renderGame.fk=fk;const FE=$('#gFeed'),atBot=FE.scrollHeight-FE.scrollTop-FE.clientHeight<40;FE.innerHTML=S.feed.slice().map(f=>{
-    if(f.k==='ev')return f.ev==='allok'?'<div class="sys evok">🎉 전원 정답!</div>':'<div class="sys evmiss">😵 다 같이 땡!</div>';
-    if(f.k==='ok')return f.mar?`<div class="ok">${tagOf(f.who)} 🏃 한 문제 통과! <mark>+1</mark></div>`:`<div class="ok">${tagOf(f.who)} ${!S.settings.time?'':f.ord+'등 '}정답!${f.alt?` (${esc(f.alt)})`:''} <small class="sec">${f.sec!=null?f.sec+'초':''}</small> <mark>+${f.pts}</mark></div>`;
+    if(f.k==='ev')return f.ev==='allok'?`<div class="sys evok">${t$('🎉 전원 정답!','🎉 Everyone got it!')}</div>`:`<div class="sys evmiss">${t$('😵 다 같이 땡!','😵 Everyone missed!')}</div>`;
+    if(f.k==='ok')return f.mar?`<div class="ok">${tagOf(f.who)} ${t$('🏃 한 문제 통과!','🏃 solved one!')} <mark>+${f.pts||1}</mark></div>`:`<div class="ok">${tagOf(f.who)} ${t$(`${!S.settings.time?'':f.ord+'등 '}정답!`,`${!S.settings.time?'':'#'+f.ord+' '}correct!`)}${f.alt?` (${esc(f.alt)})`:''} <small class="sec">${f.sec!=null?f.sec+t$('초','s'):''}</small> <mark>+${f.pts}</mark></div>`;
     if(f.k==='no')return `<div class="no">${tagOf(f.who)} <span class="wr">✗ ${esc(f.txt)}</span></div>`;
-    if(f.k==='hint')return `<div class="hintf">${tagOf(f.who)} 💡 찬스 사용!</div>`;
-    if(f.k==='cheat')return `<div class="hintf">${tagOf(f.who)} 🔑 치트키 사용!</div>`;
+    if(f.k==='hint')return `<div class="hintf">${tagOf(f.who)} ${t$('💡 찬스 사용!','💡 used a hint!')}</div>`;
+    if(f.k==='cheat')return `<div class="hintf">${tagOf(f.who)} ${t$('🔑 치트키 사용!','🔑 used a letter!')}</div>`;
     if(f.k==='chat')return `<div class="chat">${tagOf(f.who)} ${esc(f.txt)}</div>`;
-    if(f.k==='close')return `<div class="close">${tagOf(f.who)} <u>${esc(f.txt)}</u> 아깝다!</div>`;
+    if(f.k==='close')return `<div class="close">${tagOf(f.who)} <u>${esc(f.txt)}</u> ${t$('아깝다!','so close!')}</div>`;
     return `<div class="sys">${esc(f.txt)}</div>`;
   }).join('');if(atBot||!renderGame.fs){FE.scrollTop=FE.scrollHeight;renderGame.fs=1}}
   renderRace();
@@ -1952,7 +1981,7 @@ function renderFinal(){
   F.dataset.k=String(S.feed.length);
   F.innerHTML=`<div class="report">
     <div class="stamp bigstamp">참<br>잘했어요</div>
-    <h2>성 적 표</h2><div class="sub">${S.settings.mode==='marathon'?`마라톤 5분`:`${S.rounds}교시 · ${S.rounds*S.per}문제`} ${GAMEMODES[S.settings.mode].n}</div>
+    <h2>성 적 표</h2><div class="sub">${S.settings.mode==='marathon'?GAMEMODES[S.settings.mode].n:t$(`${S.rounds}교시 · ${S.rounds*S.per}문제 · ${GAMEMODES[S.settings.mode].n}`,`${S.rounds} rounds · ${S.rounds*S.per} questions · ${GAMEMODES[S.settings.mode].n}`)}</div>
     <table class="rtable"><tr><th>등수</th><th>이름</th><th>점수</th><th>정답</th><th>평어</th></tr>
     ${sorted.map((p,i)=>`<tr><td>${i+1}</td><td>${tagOf(p.id)}${p.bot?' 🤖':''}</td><td class="s">${p.score}</td><td>${p.st.ok}</td><td class="g">${grade(p.score)}</td></tr>`).join('')}</table>
     <div class="awards">${aw.map(a=>`<div class="award"><b>${a[0]}</b><span>${tagOf(a[2].p.id)} · ${a[3](a[2].v)}</span></div>`).join('')}</div>
@@ -2134,7 +2163,7 @@ const I18N_EXACT={
 '녹음 중':'Recording','👩‍🏫 선생님 모드 ▾':'👩‍🏫 Teacher mode ▾','👩‍🏫 선생님 모드 ▴':'👩‍🏫 Teacher mode ▴','스킵함':'Skipped','😵 다 같이 땡!':'😵 Everyone missed!','성적표':'Report Card','점수':'Score','정답':'Correct','평어':'Grade','수':'A','우':'B','미':'C','양':'D','가':'F','참':'Great','잘했어요':'job!','다음엔':'Next','꼭!':'time!','최종 순위':'Final ranking','상장':'Awards','내 순위':'My rank','오류 로그:':'Error log:','직전 문제 정답:':'Last answer:','⭕':'⭕','➡️ 스킵':'➡️ skipped','과목: ':'Topic: ','과목:':'Topic:',
 };
 const I18N_SUB=[
-['🔑 한 글자','🔑 Letter'],['내 순위','My rank'],['개근상','Perfect Attendance'],['번개손상','Lightning Hands'],['찬스왕','Hint King'],['용감한 도전상','Bravest Guesser'],['다독상','Top Reader'],['💡 찬스','💡 Hint'],['정답은','Answer:'],['연속 정답 중!','in a row!'],['🔥 ','🔥 '],['님이 새 방장!',' is the new host!'],['방장이 나갔어요 · ','Host left · '],
+['🔑 한 글자','🔑 Letter'],['💡 찬스왕','💡 Hint King'],['가끔 깜짝 규칙이 나와요!','Surprise rules now and then!'],['방장이 나가면 교실이 닫혀요.','If the host leaves, the room closes.'],['점수 2배','double points'],['띄어쓰기 지옥','Space Chaos'],['엉뚱한 띄어쓰기','Odd spaces'],['띄어쓰기 없음','No spaces'],['순간 포착','Flash'],['잉크 얼룩','Ink Blots'],['점점 공개','Slow Reveal'],['과목 비공개','Secret Topic'],['흔들흔들','Wiggle'],['랜덤 규칙','Random rules'],['모음 퀴즈','Vowels Only'],['거꾸로','Backwards'],['거울','Mirror'],['내 순위','My rank'],['개근상','Perfect Attendance'],['번개손상','Lightning Hands'],['찬스왕','Hint King'],['용감한 도전상','Bravest Guesser'],['다독상','Top Reader'],['💡 찬스','💡 Hint'],['정답은','Answer:'],['연속 정답 중!','in a row!'],['🔥 ','🔥 '],['님이 새 방장!',' is the new host!'],['방장이 나갔어요 · ','Host left · '],
 ['이(가) 나를 추월했어요! 😤',' passed you! 😤'],['번 방에 초대받았어요',': you are invited to this room'],['교시 끝 · 다음은','round over · next:'],['초 뒤 다음 교시','s until next round'],
 ['골든벨 교시 · 모든 점수 2배','Golden Bell round · double points'],['🔔 ','🔔 '],['찬스 쓰면 1점 · 한 판에','Using a hint = 1 pt · up to'],['한 글자 공개 치트키 · 한 판에','one-letter cheat · up to'],
 ['번까지',' per game'],['단어가','There are only'],['개라',' words, so only'],['문제만 나와요 (안 겹치게)',' questions (no repeats)'],
@@ -2171,7 +2200,7 @@ function trNode(n){
 }
 let I18N_OBS=null;
 function applyLang(){
-  document.documentElement.lang=LANG;
+  document.documentElement.lang=LANG;document.title=LANG==='en'?'VWL DRP · Vowel Drop Quiz':'초성퀴즈';
   document.body.classList.toggle('en',LANG==='en');
   // 제목
   const T=LANG==='en'?{cells:['V','W','L'],q:'DRP'}:{cells:['초','성'],q:'퀴즈'};
