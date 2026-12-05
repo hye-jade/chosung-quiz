@@ -626,6 +626,20 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
   #ansOnline #guess{flex:1 1 100%}
   #ansOnline .btn{flex:1 1 0;padding:8px 6px}
 }
+
+/* 데스크톱: 화면 높이에 맞춰 왼쪽=문제판, 오른쪽=출석부+낙서장 */
+@media (min-width:861px){
+  #game{display:flex;flex-direction:column;height:100vh;min-height:0}
+  #game .gwrap{flex:1;min-height:0;width:100%;box-sizing:border-box;grid-template-columns:minmax(0,1fr) 360px;max-width:1400px}
+  #game .left{min-height:0}
+  #game .left .board{flex:1;min-height:380px}
+  #game .right{min-height:0}
+  #game #scoreSheet{flex:none;max-height:42vh;overflow:auto}
+  #game .chatpanel{flex:1;min-height:260px;display:flex;flex-direction:column}
+  #game .chatpanel #gFeed{flex:1;height:auto;min-height:0}
+  .race.vert .lanes{height:min(40vh,380px)}
+}
+@media (max-width:860px){#game .right .chatpanel{order:-1}}
 </style>
 </head>
 <body>
@@ -689,6 +703,9 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
         <div class="actrow"><button class="btn" data-a="hint" id="hintBtn">찬스</button><button class="btn cheat" data-a="cheat" id="cheatBtn">🔑</button><button class="btn ghost" data-a="skip" id="skipBtn">스킵</button></div>
         <div id="gOverlay" class="overlay"></div>
       </div>
+    </div>
+    <aside class="right">
+      <div class="sheet" id="scoreSheet"><h3>출석부</h3><div id="gScore"></div></div>
       <div class="sheet answer chatpanel">
         <h3>낙서장 <small>정답도 채팅도 여기에!</small></h3>
         <div id="gFeed"></div>
@@ -701,9 +718,6 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
         <div id="ansMsg" class="ansmsg"></div>
         <div id="hostCtl" class="hostctl"></div>
       </div>
-    </div>
-    <aside class="right">
-      <div class="sheet" id="scoreSheet"><h3>출석부</h3><div id="gScore"></div></div>
     </aside>
   </main>
 </section>
