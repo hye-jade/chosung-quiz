@@ -435,6 +435,20 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 @keyframes plus{0%{opacity:0;transform:translate(-50%,6px)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-22px)}}
 @keyframes runhop{40%{transform:translateY(-9px) rotate(-12deg)}}
 .ln-score{font-family:var(--disp);font-size:24px;text-align:right}
+/* 세로 레이스 (데스크톱 마라톤, 오른쪽) */
+.race.vert{padding:14px 12px}
+.race.vert .rhead{flex-direction:column;align-items:flex-start;gap:2px}
+.race.vert .lanes{flex-direction:row;height:min(62vh,520px);gap:4px;align-items:stretch}
+.race.vert .lane{display:flex;flex-direction:column-reverse;align-items:center;flex:1;min-width:0;gap:6px;padding:6px 2px}
+.race.vert .ln-name{flex-direction:column;gap:2px;font-size:12px;white-space:normal;text-align:center;width:100%}
+.race.vert .ln-name .tag{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;word-break:keep-all;line-height:1.2}
+.race.vert .ln-name .rk{width:auto}
+.race.vert .ln-score{text-align:center;font-size:22px}
+.race.vert .track{flex:1;width:32px;height:auto;background:repeating-linear-gradient(180deg,#ece5d2 0 14px,#f6f1e4 14px 28px)}
+.race.vert .track:before{left:50%;right:auto;top:26px;bottom:10px;border-top:none;border-left:2px dashed rgba(31,29,26,.25)}
+.race.vert .flag{right:auto;left:50%;top:4px;transform:translateX(-50%)}
+.race.vert .runner{top:auto;left:50% !important;bottom:0;transform:translate(-50%,50%);transition:bottom .7s cubic-bezier(.3,1.4,.5,1)}
+.race.vert .runner .plus{top:auto;bottom:100%}
 .lane.bump .ln-score{animation:pop .4s}
 #ansMsg .pa{font-weight:700}#ansMsg .pa.ok{color:var(--grid)}
 .homebtns > *{height:54px}
@@ -689,7 +703,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
       </div>
     </div>
     <aside class="right">
-      <div class="sheet"><h3>출석부</h3><div id="gScore"></div></div>
+      <div class="sheet" id="scoreSheet"><h3>출석부</h3><div id="gScore"></div></div>
     </aside>
   </main>
 </section>
@@ -1716,7 +1730,13 @@ function renderGame(){
 let myPrevRank=0;
 function renderRace(){
   const RB=$('#race');const on=S.settings.mode==='marathon'&&S.phase!=='lobby'&&S.phase!=='intro';
-  RB.style.display=on?'':'none';if(!on){myPrevRank=0;return}
+  RB.style.display=on?'':'none';
+  // 데스크톱 마라톤: 출석부 자리에 세로 레이스
+  const vert=on&&matchMedia('(min-width:861px)').matches;
+  const home=vert?document.querySelector('#game .right'):document.querySelector('#game .left');
+  if(RB.parentElement!==home)home.prepend(RB);
+  RB.classList.toggle('vert',vert);$('#scoreSheet').style.display=on?'none':'';
+  if(!on){myPrevRank=0;return}
   const ps=S.players,top=Math.max(0,...ps.map(p=>p.score)),goal=Math.max(8,top+3);
   const ranked=ps.slice().sort((a,b)=>b.score-a.score);
   if(!RB.querySelector('.lanes'))RB.innerHTML='<div class="rhead"><b>🏁 마라톤 레이스</b><span id="raceMeta"></span></div><div class="lanes"></div>';
@@ -1728,7 +1748,7 @@ function renderRace(){
       el.innerHTML='<span class="ln-name"></span><div class="track"><i class="flag">🏁</i><div class="runner"><span class="rb"></span><span class="plus">+1</span></div></div><span class="ln-score">0</span>';L.appendChild(el)}
     const rk=ranked.findIndex(x=>x.id===p.id)+1;
     el.querySelector('.ln-name').innerHTML=`<b class="rk">${rk===1&&p.score>0?'👑':rk}</b><span class="tag" style="--c:${p.color}">${ASSETS[p.id]?avHTML(ASSETS[p.id].av,20):''}${esc([...p.name].slice(0,5).join(''))}${[...p.name].length>5?'…':''}</span>`;
-    const r=el.querySelector('.runner');r.style.left=(p.score/goal*100).toFixed(2)+'%';
+    const r=el.querySelector('.runner'),pct=(p.score/goal*100).toFixed(2)+'%';if(vert){r.style.bottom=`calc(16px + ${(p.score/goal).toFixed(4)} * (100% - 46px))`;r.style.left=''}else{r.style.left=pct;r.style.bottom=''}
     const rb=el.querySelector('.rb');rb.style.background=p.color;const avk=(ASSETS[p.id]||{}).av||'';if(rb.dataset.k!==avk){rb.dataset.k=avk;rb.innerHTML=avk?avHTML(avk,30):(p.bot?'🤖':'🏃')}
     const sc=el.querySelector('.ln-score'),old=+(sc.dataset.v||0);sc.textContent=p.score;sc.dataset.v=p.score;
     if(p.score>old){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
