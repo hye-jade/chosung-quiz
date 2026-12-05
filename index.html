@@ -1081,7 +1081,7 @@ function defaultSettings(){return{lang:LANG,mode:'classic',rules:[],randRules:fa
 function poolSize(s){const k=s.cats.join()+'|'+s.diff+'|'+s.minL+'|'+s.maxL+'|'+(s.custom||[]).length;if(poolSize.k!==k){poolSize.k=k;poolSize.v=poolOf(s).length}return poolSize.v}
 function qTotal(s){return Math.max(1,Math.min(s.qn,poolSize(s)||s.qn))}
 function planOf(s){if(s.mode==='marathon')return{rounds:1,per:Infinity};const t=qTotal(s);let per=s.qn<=10?5:10;if(t<s.qn){if(t<=10)return{rounds:1,per:t};per=t<20?5:10}return{rounds:Math.max(1,Math.floor(t/per)),per}}
-function newGame(code){let cu=[];try{cu=JSON.parse(localStorage.getItem('cs_custom')||'[]')}catch(e){}setCustom(cu);G={hostId:'host',mar:null,mEnd:0,phase:'lobby',code,settings:Object.assign(defaultSettings(),{custom:cu},cu.length?{cats:[...ALLCATS,'custom']}:{}),players:{},order:[],round:0,q:0,cur:null,feed:[],fid:0,phaseEnd:0,roundMods:[],golden:false,used:new Set()}}
+function newGame(code){let cu=[];try{cu=JSON.parse(localStorage.getItem('cs_custom')||'[]')}catch(e){}setCustom(cu);G={hostId:'host',mar:null,mEnd:0,phase:'lobby',code,settings:Object.assign(defaultSettings(),{custom:cu}),players:{},order:[],round:0,q:0,cur:null,feed:[],fid:0,phaseEnd:0,roundMods:[],golden:false,used:new Set()}}
 function addPlayer(id,name,bot=false){
   if(G.players[id]){G.players[id].online=true;G.players[id].name=name;return}
   G.players[id]={id,name:String(name||'익명').slice(0,10),score:0,streak:0,bot,online:true,color:COLORS[G.order.length%COLORS.length],delta:0,st:{ok:0,wrong:0,best:0,fast:null,hint:0}};
@@ -1760,9 +1760,9 @@ function renderLobby(){
       <div class="modgrid"><button class="mod rand ${s.randRules?'on':''}" data-a="tog" data-k="randRules"><span class="e">🎲</span><b>랜덤 규칙</b><i class="sw"></i><small>가끔씩만 깜짝 규칙이 나와요${s.rules.length?' (켜 둔 것 중에서)':''}</small></button>${Object.entries(MODS).map(([k,m])=>`<button class="mod ${s.rules.includes(k)?'on':''}" data-a="rule" data-k="${k}"><span class="e">${m.e}</span><b>${m.n}</b><i class="sw"></i><small>${m.d}</small></button>`).join('')}</div>
       ${host?`<button class="disc" data-a="ui" data-k="adv">${UI.adv?'세부 설정 접기 ▴':'세부 설정 ▾'}</button>`:''}
       ${host&&UI.adv?`<div class="advbox">
-      <div class="lbl">과목 ${(()=>{const BASECATS=baseCats(s.lang),allK=[...catKeys(s.lang),...((s.custom||[]).length?['custom']:[])],st=!s.cats.length?'none':allK.every(k=>s.cats.includes(k))?'all':(s.cats.length===BASECATS.length&&BASECATS.every(k=>s.cats.includes(k)))?'base':'';
+      <div class="lbl">과목 ${(()=>{const BASECATS=baseCats(s.lang),allK=[...catKeys(s.lang),...((s.custom||[]).length&&s.lang!=='en'?['custom']:[])],st=!s.cats.length?'none':allK.every(k=>s.cats.includes(k))?'all':(s.cats.filter(k=>k!=='custom').length===BASECATS.length&&BASECATS.every(k=>s.cats.includes(k)))?'base':'';
         return `<span class="seg3">${[['none','전체 해제','catNone'],['base','기본','catBase'],['all','전체 선택','catAll']].map(([k,l,a])=>`<button class="${st===k?'on':''}" data-a="${a}">${l}</button>`).join('')}</span>`})()}</div>
-      <div class="chips">${[...catKeys(s.lang),...((s.custom||[]).length?['custom']:[])].map(k=>chip(s.cats.includes(k),'cat',k,'',CATS[k].e+' '+CATS[k].n)).join('')}</div>
+      <div class="chips">${[...catKeys(s.lang),...((s.custom||[]).length&&s.lang!=='en'?['custom']:[])].map(k=>chip(s.cats.includes(k),'cat',k,'',CATS[k].e+' '+CATS[k].n)).join('')}</div>
       <div class="lbl">단어 난이도</div>
       <div class="chips">${Object.entries(DIFF).map(([k,v])=>chip((s.diff||'normal')===k,'set','diff',k,v.n)).join('')}</div>
       ${mar?'':`<div class="lbl">문제 수</div>
@@ -1771,8 +1771,8 @@ function renderLobby(){
       <div class="chips">${chip(s.time===0,'set','time',0,'한 명 맞힐 때까지')}${[30,45,60].map(t=>chip(s.time===t,'set','time',t,t+'초')).join('')}</div>
       <div class="lbl">골든벨</div>
       <div class="chips">${chip(s.golden,'tog','golden','','🔔 마지막 교시 점수 2배')}</div>`}
-      <button class="disc teacher" data-a="ui" data-k="teacher">👩‍🏫 선생님 모드 ${UI.teacher?'▴':'▾'}</button>
-      ${UI.teacher?`<div class="teachbox"><div class="lbl" style="margin-top:0">⭐ 우리만의 문제 <small>쉼표나 줄바꿈으로 구분 · 한글만</small></div>
+      ${s.lang==='en'?'':`<button class="disc teacher" data-a="ui" data-k="teacher">👩‍🏫 선생님 모드 ${UI.teacher?'▴':'▾'}</button>`}
+      ${UI.teacher&&s.lang!=='en'?`<div class="teachbox"><div class="lbl" style="margin-top:0">⭐ 우리만의 문제 <small>쉼표나 줄바꿈으로 구분 · 한글만</small></div>
       <div class="addrow"><textarea id="customIn" rows="3" placeholder="예: 우리집 고양이, 금요일 회식, 제주도 여행">${esc((s.custom||[]).join(', '))}</textarea><button class="btn" data-a="custom">저장</button></div></div>`:''}
       </div>`:''}
       <div class="startrow">
@@ -2034,7 +2034,7 @@ document.addEventListener('click',e=>{
   const s=G.settings;
   switch(a){
     case 'gmode':{s.mode=b.dataset.k;break}
-    case 'catAll':{s.cats=[...catKeys(s.lang),...((s.custom||[]).length?['custom']:[])];break}
+    case 'catAll':{s.cats=[...catKeys(s.lang),...((s.custom||[]).length&&s.lang!=='en'?['custom']:[])];break}
     case 'catNone':{s.cats=[];break}
     case 'catBase':{s.cats=baseCats(s.lang).slice();break}
     case 'cat':{const k=b.dataset.k;if(s.cats.includes(k))s.cats=s.cats.filter(x=>x!==k);else s.cats.push(k);break}
@@ -2189,7 +2189,7 @@ function relabelTiles(){
   document.querySelectorAll('#bfx .bt,#floaters .fi span,#floaters .fi').forEach(d=>{if(d.children.length)return;d.textContent=J[Math.floor(Math.random()*J.length)]});
 }
 function setLang(l){LANG=l;try{localStorage.setItem('cs_lang',l)}catch(e){}
-  if(typeof isHost==='function'&&isHost()&&G&&G.phase==='lobby'&&G.settings.lang!==l){const s=G.settings;s.lang=l;s.cats=baseCats(l).slice();if(!gameModes(l)[s.mode])s.mode='classic';G.used=new Set();broadcast()}
+  if(typeof isHost==='function'&&isHost()&&G&&G.phase==='lobby'&&G.settings.lang!==l){const s=G.settings;s.lang=l;s.cats=baseCats(l).slice();UI.teacher=false;if(!gameModes(l)[s.mode])s.mode='classic';G.used=new Set();broadcast()}
   applyLang();if(typeof render==='function'&&S)render()}
 
 playTrack('lobby');
