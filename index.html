@@ -125,7 +125,10 @@ input{font:inherit;color:inherit}
 .addrow input{flex:1;min-width:0;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;background:#fff}
 .note{font-size:13px;color:var(--ink2);line-height:1.6;margin:0}
 .lbl{font-weight:700;margin:16px 0 8px;font-size:14px}
-.catall{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle}
+.cattog{font:inherit;font-size:12.5px;font-weight:700;margin-left:10px;vertical-align:middle;display:inline-flex;align-items:center;gap:6px;background:none;border:0;cursor:pointer;color:var(--ink2);padding:2px 4px}
+.cattog .sw{position:relative;width:34px;height:20px;border-radius:999px;border:1.5px solid var(--ink);background:#ddd;transition:.15s}
+.cattog .sw:after{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);transition:.15s}
+.cattog.on{color:var(--ink)}.cattog.on .sw{background:#34b36b}.cattog.on .sw:after{left:15px}
 .mini2{font:inherit;font-size:12px;font-weight:700;padding:3px 10px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;cursor:pointer}
 .mini2:active{transform:translateY(1px)}
 .qnote{font-size:12.5px;color:#d6453b;font-weight:700;margin-top:6px}
@@ -592,7 +595,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 
 <!-- HOME -->
 <section id="home" class="screen on">
-  <div class="homebar"><button class="mute" data-a="bgm" title="배경음악">🎵</button><button class="mute" data-a="mute" title="효과음">🔊</button><button class="mute" data-a="bug" title="버그 제보">🐞</button></div>
+  <div class="homebar"><button class="mute" data-a="bgm" title="배경음악">🎵</button><button class="mute" data-a="mute" title="효과음">🔊</button><button class="mute" data-a="bug" title="버그 제보">🛠️</button></div>
   <div class="rays"></div>
   <div id="floaters"></div>
   <div id="splash" data-a="splash">
@@ -633,7 +636,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
     <div id="gRound"></div>
     <div id="gMods" class="mods" style="display:none"></div>
     <div class="sp"></div>
-    <button class="mute" data-a="bgm" title="배경음악">🎵</button><button class="mute" data-a="mute" id="muteBtn" title="효과음">🔊</button><button class="mute" data-a="bug" title="버그 제보">🐞</button>
+    <button class="mute" data-a="bgm" title="배경음악">🎵</button><button class="mute" data-a="mute" id="muteBtn" title="효과음">🔊</button><button class="mute" data-a="bug" title="버그 제보">🛠️</button>
     <button class="btn ghost" data-a="leave">나가기</button>
   </header>
   <main class="gwrap">
@@ -669,7 +672,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 </section>
 
 <div id="final"></div>
-<div id="bug"><div class="cbox"><b>🐞 버그 제보</b><p>이상한 점을 적어주세요. 게임 상황(모드·문제 번호·기기)은 자동으로 같이 보내져요.</p>
+<div id="bug"><div class="cbox"><b>🛠️ 버그 제보</b><p>이상한 점을 적어주세요. 게임 상황(모드·문제 번호·기기)은 자동으로 같이 보내져요.</p>
 <textarea id="bugTxt" maxlength="1500" placeholder="예) 정답을 맞게 쳤는데 땡이 떴어요 / 방에 못 들어가요"></textarea>
 <div class="btns"><button class="btn" data-a="bugNo">취소</button><button class="btn red" data-a="bugSend">보내기</button></div></div></div>
 <div id="confirm"><div class="cbox"><b>정말 나갈까요?</b><p>방장이 나가면 교실이 닫혀요.</p><div class="btns"><button class="btn" data-a="leaveNo">계속 하기</button><button class="btn red" data-a="leaveYes">나가기</button></div></div></div>
@@ -695,7 +698,7 @@ jobs:{n:'직업',e:'🧑‍🍳',w:'소방관,경찰관,의사,간호사,선생�
 world:{n:'나라·도시',e:'🌏',w:'대한민국,일본,중국,미국,영국,프랑스,독일,이탈리아,스페인,포르투갈,네덜란드,스위스,오스트리아,그리스,이집트,인도,태국,베트남,필리핀,인도네시아,싱가포르,호주,뉴질랜드,캐나다,멕시코,브라질,아르헨티나,칠레,페루,러시아,몽골,핀란드,노르웨이,스웨덴,덴마크,아이슬란드,서울,부산,대구,인천,광주,대전,울산,강릉,전주,경주,여수,속초,춘천,도쿄,오사카,파리,런던,뉴욕,로스앤젤레스,샌프란시스코,하와이,방콕,다낭,발리,홍콩,타이베이,베이징,상하이,바르셀로나,로마,베네치아,프라하,두바이,시드니,밴쿠버,아테네,베니스,피렌체,밀라노,나폴리,니스,마르세유,리옹,에든버러,맨체스터,리버풀,더블린,베를린,뮌헨,프랑크푸르트,함부르크,빈,잘츠부르크,취리히,제네바,인터라켄,부다페스트,바르샤바,크로아티아,두브로브니크,마드리드,세비야,리스본,포르투,암스테르담,브뤼셀,코펜하겐,스톡홀름,오슬로,헬싱키,레이캬비크,튀르키예,이스탄불,카파도키아,카이로,모로코,마라케시,케냐,탄자니아,세렝게티,마다가스카르,뉴델리,뭄바이,카트만두,스리랑카,몰디브,치앙마이,푸껫,하노이,호찌민,나트랑,캄보디아,라오스,미얀마,쿠알라룸푸르,자카르타,마닐라,세부,보라카이,가오슝,마카오,시안,청두,광저우,교토,나라,삿포로,후쿠오카,오키나와,요코하마,울란바토르,카자흐스탄,우즈베키스탄,사우디아라비아,아랍에미리트,아부다비,카타르,이스라엘,요르단,라스베이거스,시애틀,시카고,보스턴,워싱턴,마이애미,올랜도,호놀룰루,알래스카,토론토,몬트리올,퀘벡,멕시코시티,칸쿤,아바나,리우데자네이루,상파울루,부에노스아이레스,파타고니아,산티아고,리마,쿠스코,볼리비아,콜롬비아,멜버른,브리즈번,골드코스트,오클랜드,퀸스타운,피지,괌,사이판,해운대,서귀포,불국사,한옥마을,경포대,설악산,통영,남해,거제도,울릉도,독도,하회마을,죽녹원,차이나타운,헤이리,남이섬'},
 fruit:{n:'과일·채소',e:'🍓',w:'사과,포도,딸기,수박,참외,복숭아,자두,오렌지,레몬,바나나,파인애플,망고,키위,체리,블루베리,석류,홍시,곶감,무화과,아보카도,코코넛,멜론,두리안,용과,샤인머스캣,한라봉,토마토,방울토마토,오이,당근,감자,고구마,양파,대파,마늘,생강,시금치,상추,깻잎,배추,양배추,브로콜리,파프리카,가지,애호박,버섯,콩나물,숙주나물,고추,옥수수,우엉,연근,미나리,아스파라거스,샐러리,감귤,천혜향,레드향,황금향,금귤,유자,매실,살구,앵두,오디,산딸기,블랙베리,라즈베리,크랜베리,패션프루트,리치,람부탄,망고스틴,파파야,구아바,대추,밤,호두,잣,땅콩,아몬드,피스타치오,캐슈넛,마카다미아,단호박,늙은 호박,비트,콜라비,케일,청경채,쑥갓,냉이,달래,두릅,고사리,도라지,더덕,마,토란,죽순,표고버섯,새송이버섯,팽이버섯,느타리버섯,송이버섯,양송이,콜리플라워,양상추,로메인,루꼴라,바질,고수,파슬리,쪽파,부추,열무,얼갈이배추,무청,시래기,우거지,노각,꽈리고추,청양고추,피망,올리브,자몽,라임,귤,배,감,사과,청포도,거봉,머루,복분자,구기자,오미자,인삼,홍삼,생강,강황,쑥,미나리,갓,배추김치 재료'},
 school:{n:'학교·과학',e:'🔬',w:'수학,국어,과학,사회,음악,미술,체육,도덕,영어,한국사,광합성,중력,자석,전기,원자,분자,세포,화석,태양계,블랙홀,지구본,현미경,망원경,비커,시험지,받아쓰기,급식,소풍,수학여행,운동회,방학,개학,졸업식,입학식,교과서,필통,책가방,칠판,분필,반장,짝꿍,출석부,쉬는 시간,점심시간,구구단,피타고라스,뉴턴,에디슨,아인슈타인,세종대왕,이순신,장영실,신사임당,유관순,안중근,국영수,탐구 영역,내신,수행평가,중간고사,기말고사,모의고사,쪽지 시험,숙제,방과후,야간 자율 학습,학원,독서실,스터디 카페,담임 선생님,교무실,보건실,도서관,과학실,음악실,미술실,강당,운동장,매점,급식실,교복,명찰,실내화 주머니,체육복,졸업 앨범,학생회,동아리,체육대회,합창대회,학예회,현장 체험 학습,전학생,부반장,주번,당번,청소 당번,칠판지우개,생활기록부,상장,개근상,우등상,졸업장,학생증,수시,정시,논술,면접,대학 입시,재수,편입,대학 축제,오리엔테이션,엠티,동아리방,학식,기숙사,자취,조별 과제,레포트,학점,장학금,휴학,복학,졸업 논문,교과서,참고서,문제집,오답 노트,형광펜,필기,수업 시간,쉬는 시간,종소리,조회,종례,가정통신문,학부모 상담,방학 숙제,일기장,독후감,받아쓰기 시험,구구단 외우기,리코더,단소,멜로디언,실험 보고서,해부,현미경 관찰,지구본,세계 지도,교실,사물함,책상,걸상,창가 자리,맨 앞자리,맨 뒷자리'},
-song:{n:'노래 제목',e:'🎵',w:'강남스타일,다이너마이트,봄날,피 땀 눈물,작은 것들을 위한 시,쩔어,불타오르네,버터,좋은 날,밤편지,너의 의미,블루밍,라일락,팔레트,너랑 나,스물셋,에잇,금요일에 만나요,사건의 지평선,벚꽃 엔딩,여수 밤바다,거짓말,하루하루,붉은 노을,판타스틱 베이비,뱅뱅뱅,루저,아파트,붐바야,휘파람,불장난,마지막처럼,뚜두뚜두,텔미,노바디,다시 만난 세계,소원을 말해봐,훗,쏘리 쏘리,링딩동,누난 너무 예뻐,줄리엣,셜록,주문,풍선,으르렁,중독,늑대와 미녀,첫눈,우아하게,치얼업,티티,하입보이/하이프보이,디토,일레븐,러브 다이브,넥스트 레벨,슈퍼노바,위플래시,젠틀맨,사랑을 했다,첫 만남은 계획대로 되지 않아,첫눈처럼 너에게 가겠다,걱정말아요 그대,내 귀에 캔디,좋니,취중진담,거위의 꿈,말하는 대로,응급실,너를 만나,사랑했지만,서른 즈음에,내 사랑 내 곁에,오래된 노래,너의 모든 순간,시간을 거슬러,주저하는 연인들을 위해,헤어지자 말해요,밤양갱,신호등,다시 여기 바닷가,롤린,사랑은 늘 도망가,이제 나만 믿어요,찐이야,막걸리 한잔,내 나이가 어때서,사랑의 배터리,어머나,땡벌,아로하,소주 한 잔,가시,안녕'},
+song:{n:'노래 제목',e:'🎵',w:'강남스타일,다이너마이트,봄날,피 땀 눈물,작은 것들을 위한 시,쩔어,불타오르네,버터,좋은 날,밤편지,너의 의미,블루밍,라일락,팔레트,너랑 나,스물셋,에잇,금요일에 만나요,사건의 지평선,벚꽃 엔딩,여수 밤바다,거짓말,하루하루,붉은 노을,판타스틱 베이비,뱅뱅뱅,루저,아파트,붐바야,휘파람,불장난,마지막처럼,뚜두뚜두,텔미,노바디,다시 만난 세계,소원을 말해봐,쏘리 쏘리,링딩동,누난 너무 예뻐,줄리엣,셜록,주문,풍선,으르렁,중독,늑대와 미녀,첫눈,우아하게,치얼업,티티,하입보이/하이프보이,디토,일레븐,러브 다이브,넥스트 레벨,슈퍼노바,위플래시,젠틀맨,사랑을 했다,첫 만남은 계획대로 되지 않아,첫눈처럼 너에게 가겠다,걱정말아요 그대,내 귀에 캔디,좋니,취중진담,거위의 꿈,말하는 대로,응급실,너를 만나,사랑했지만,서른 즈음에,내 사랑 내 곁에,오래된 노래,너의 모든 순간,시간을 거슬러,주저하는 연인들을 위해,헤어지자 말해요,밤양갱,신호등,다시 여기 바닷가,롤린,사랑은 늘 도망가,이제 나만 믿어요,찐이야,막걸리 한잔,내 나이가 어때서,사랑의 배터리,어머나,땡벌,아로하,소주 한 잔,가시,안녕,봄날은 간다,비와 당신,눈의 꽃,야생화,너의 목소리가 들려,미아,잔소리,좋은 사람,하늘색 꿈,담다디,난 알아요,하여가,컴백홈,교실 이데아,캔디,전사의 후예,행복,꿍따리 샤바라,날개 잃은 천사,바꿔,천상유애,몰라,몰라요,도시 여자,오늘 같은 밤이면,흐린 기억 속의 그대,난 괜찮아,사랑의 미로,아 대한민국,돌아와요 부산항에,단발머리,킬리만자로의 표범,바람의 노래,그대 내 품에,가을 우체국 앞에서,어떤 이의 꿈,인연,가질 수 없는 너,아름다운 구속,슬픈 언약식,기억의 습작,전람회의 그림,나 항상 그대를,사랑하기 때문에,너에게 난 나에게 넌,여행을 떠나요,걸어서 하늘까지,애인 있어요,눈물이 주룩주룩,가시나,누구 없소,빨간 맛,배드 보이,피카부,러시안 룰렛,싸이코,필 마이 리듬,음파음파,덤덤,사이렌,유고걸,루팡,미스터,점핑,지 지 지,소원,라이온 하트,파티,홀리데이,링마벨,에이치투오,에어플레인,와이 소 론리,낫 샤이,달라달라,아이씨,워너비,마피아 인 더 모닝,스니커즈,케이크,러버,쇼 타임,롤리팝,에이,해변의 여인,가는 세월,고향의 봄,섬집 아기,반달,곰 세 마리,산토끼,학교 종,나비야,올챙이와 개구리,상어 가족,아기 상어,작은 별,생일 축하합니다,흰 눈 사이로 썰매를 타고,루돌프 사슴코,징글벨,고요한 밤 거룩한 밤,아리랑,도라지 타령,밀양 아리랑,진도 아리랑,새야 새야 파랑새야,뱃노래,독도는 우리 땅,우리의 소원,애국가,질풍가도,오 필승 코리아,여름 안에서,해변으로 가요,바다의 왕자,캔디맨,예술이야,챔피언,낙원,커피 한잔,마법의 성,말달리자,넌 내게 반했어,모든 날 모든 순간,사랑이 지나가면,나만 몰랐던 이야기,잊지 말기로 해,기다리다,그대라는 시,위잉위잉,고백,와르르,사계,이별택시,비도 오고 그래서,한숨,우산,보고 싶다,천년의 사랑,소녀,살다가,그 중에 그대를 만나,아틀란티스 소녀,비밀번호 사팔육,내 남자친구에게,쿵쿵따,아이 러브 유,안녕이라고 말하지 마,슬픈 인연,그댄 달라요,인형의 꿈,하루의 끝,감기,소나기,꿈에,연애편지,가로수 그늘 아래 서면,광화문 연가,이등병의 편지,부산에 가면,제주도의 푸른 밤,애수,고래사냥,행진,걱정 말아요,돌멩이,무조건,곤드레 만드레,사랑아,뿐이고,샤방샤방,진또배기,보릿고개,평행선,헤픈 우연,에이틴,블루,빙글빙글,희망사항,다정히 내 이름을 부르면,정이라고 하자,멸망,팡파레,슈퍼 샤이,쿠키,어텐션,버블검,하우 스위트,라이크 잇,토끼 열차,퀸카,톰보이,클락션,누드,러브 미 라이크 댓,아이 엠,키치,배디,해야,스파게티,크레이지,안티프래자일,피어리스,이지,언포기븐,퍼펙트 나이트,솔트,에피소드,스모크,시그널,낙하,다이아몬드,아이 돈 노우,마카레나,말리부'},
 snack:{n:'편의점·과자',e:'🍫',w:'새우깡,꼬북칩,허니버터칩,포카칩,홈런볼,빼빼로,초코파이,오예스,칸쵸,쿠크다스,빈츠,바나나킥,꿀꽈배기,양파링,고래밥,썬칩,맛동산,에이스,몽쉘,죠리퐁,프링글스,꼬깔콘,오징어땅콩,자갈치,감자깡,메로나,붕어싸만코,월드콘,부라보콘,누가바,비비빅,죠스바,수박바,돼지바,빵빠레,설레임,폴라포,바밤바,바나나맛 우유,불닭볶음면,신라면,짜파게티,진라면,삼각김밥,컵라면,육개장 사발면,초코우유,딸기우유,핫바,도시락,오레오,칙촉,마가렛트,엄마손파이,버터링,초코칩쿠키,다이제,참크래커,아이비,제크,하비스트,꽃게랑,콘초,오감자,스윙칩,수미칩,예감,포스틱,치토스,도리토스,콘칲,왕꿈틀이,마이쮸,새콤달콤,츄파춥스,멘토스,자일리톨,박하사탕,쫀드기,아폴로,꾀돌이,초코에몽,커피우유,비요뜨,요플레,야쿠르트,밀키스,칠성사이다,코카콜라,펩시,환타,웰치스,갈아만든 배,봉봉,데미소다,포카리스웨트,게토레이,파워에이드,비타오백,박카스,핫식스,레쓰비,맥심 모카골드,컵누들,안성탕면,삼양라면,팔도 비빔면,짜왕,진짬뽕,김치사발면,왕뚜껑,튀김우동,새우탕,맛밤,구운 계란,군고구마,호빵,컵밥,샌드위치,김밥 한 줄,바나나킥,뽀또,카스타드,초코하임,빈츠,홈런볼,에이스 크래커,쌀과자,뻥튀기,새우깡 블랙,꼬북칩 초코,허니통통,눈을 감자,감자깡,양파깡,고구마깡,인디안밥,죠리퐁,콘푸로스트,첵스초코,오곡 코코볼,쌕쌕,갈배,식혜,아침햇살,초록매실,비락식혜'},
 quote:{n:'명대사·유행어',e:'🎞️',w:'넌 나에게 모욕감을 줬어,살아있네,니가 가라 하와이,내가 고자라니,나 이대 나온 여자야,뭣이 중헌디,어이가 없네,묻고 더블로 가,너나 잘하세요,라면 먹고 갈래요,사랑이 어떻게 변하니,모히또 가서 몰디브 한잔,느그 서장 남천동 살제,진실의 방으로,이게 최선입니까,내 안에 너 있다,애기야 가자,아프냐 나도 아프다,드루와,거 죽기 딱 좋은 날씨네,너 내 동료가 돼라,가즈아,아무것도 하기 싫다,그 어려운 걸 제가 해냈습니다,단언컨대,부끄러운 줄 알아야지,내가 네 아버지다,밥은 먹고 다니냐,니들이 게 맛을 알아,맞다 이 맛이야,사랑은 움직이는 거야,침대는 가구가 아닙니다 과학입니다,열심히 일한 당신 떠나라,부자 되세요,아몰랑,할 수 있다,이거 실화냐,찢었다,갓벽,레게노,그만 알아보자,난 누군가 또 여긴 어딘가,내가 왕이 될 상인가,나 지금 떨고 있니,나 돌아갈래,느그 아부지 뭐하시노,마이 묵었다 아이가,나는 오늘만 산다,아는 만큼 보인다,그래도 지구는 돈다,주사위는 던져졌다,왔노라 보았노라 이겼노라,아는 것이 힘이다,빵이 없으면 케이크를 먹으면 되잖아,너 자신을 알라,시작이 반이다,인생은 짧고 예술은 길다,펜은 칼보다 강하다,천재는 노력하는 사람을 이길 수 없다,오늘 걷지 않으면 내일 뛰어야 한다,포기하면 편해,그럼에도 불구하고,정답은 없다,하면 된다,세상에 이런 일이,무한도전 무야호,김치 싸대기,고양이 밥 줘야 돼서,그거 제 거예요,여기 사람 있어요,재밌네,안 되면 되게 하라,호랑이는 죽어서 가죽을 남기고 사람은 죽어서 이름을 남긴다,사람이 먼저다,나만 아니면 돼'},
 star:{n:'스타',e:'🌟',w:'유재석,강호동,신동엽,이효리,장원영,안유진,카리나,윈터,제니,로제,리사,지수,정국,지민,차은우,송강,공유,이병헌,마동석,송강호,전지현,손석구,박보검,김혜수,윤여정,이정재,정호연,조세호,백종원,안성재,침착맨,빠니보틀,곽튜브,풍자,김연경,페이커,봉준호,박찬욱,변우석,김수현,강동원,정우성,현빈,손예진,송혜교,송중기,김태리,전도연,수지,한소희,김고은,박서준,이민호,이종석,남주혁,박은빈,정해인,류준열,조인성,황정민,유해진,최민식,하정우,나문희,박나래,장도연,이수근,김구라,전현무,김종국,하하,지석진,송지효,양세찬,이광수,박명수,정준하,노홍철,탁재훈,이경규,김숙,송은이,홍진경,서장훈,김희철,이상민,백지영,이영자,유인나,공효진,김혜자,윤여정,박보영,문채원,신민아,김우빈,이도현,송강호,설경구,이성민,조정석,차승원,유아인,박해일,김남길,지창욱,안효섭,김선호,이준호,임시완,도경수,차은우,변우석,김지원,한지민,배수지,천우희,전종서,김다미,고윤정,신세경,박신혜,이성경,김유정,이세영,문가영,안유진,장원영,카리나,민지,하니,뷔,진,슈가,제이홉,알엠,리사,지수,제니,로제,페이커,김연경,추신수,이정후,김하성,황희찬,김민재,박세리,박인비,고진영,김연아,손연재,이상화,윤성빈,황선우,우상혁,안산,신유빈'},
@@ -1083,10 +1086,18 @@ function maskDesc(txt,a){
 }
 async function fetchDesc(w){
   if(DESC.has(w.a)||NODESC.includes(w.cat))return;DESC.set(w.a,null);
-  const sfx={movie:[' (영화)',''],drama:[' (드라마)',' (텔레비전 드라마)',''],kpop:[' (음악 그룹)',' (노래)',''],star:['',' (배우)',' (가수)'],anime:[' (만화)',' (비디오 게임)','']}[w.cat]||[''];
+  const sfx={movie:[' (영화)',''],drama:[' (드라마)',' (텔레비전 드라마)',''],kpop:[' (음악 그룹)',' (가수)',''],song:[' (노래)',''],star:['',' (배우)',' (가수)'],anime:[' (만화)',' (비디오 게임)','']}[w.cat]||[''];
   for(const s of sfx){
     try{const r=await fetch('https://ko.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent((w.a+s).replace(/ /g,'_')));if(!r.ok)continue;
-      const j=await r.json();if(j.type!=='standard'||!j.extract)continue;const t=maskDesc(j.extract,w.a);if(t){DESC.set(w.a,t);return}}catch(e){}
+      const j=await r.json();if(j.type!=='standard'||!j.extract)continue;const t=maskDesc(j.extract,w.a);
+      if(t){DESC.set(w.a,t);
+        // 실시간 위키 요약으로 힌트 사다리 만들기 (데이터에 없는 최신 단어용)
+        if(!HINTS[w.a]){const L=[];const d=j.description&&!j.description.includes(w.a)?j.description:null;if(d)L.push(['kind',d]);
+          const ss=String(j.extract).replace(/\([^)]*\)/g,'').split(/(?<=다\.)\s+/).slice(1,4);
+          const bare=w.a.replace(/ /g,'');
+          for(const s0 of ss){const m=maskDesc(s0,w.a);if(m&&m.length<=110&&!(bare.length>=3&&[...Array(bare.length-1).keys()].some(i=>m.includes(bare.slice(i,i+2)))))L.push(['triv',m])}
+          L.push(['def',t]);if(L.length>1)HINTS[w.a]=L}
+        return}}catch(e){}
   }
 }
 function hintLimit(s){return s.mode==='marathon'?3:Math.max(2,Math.round(qTotal(s)/4))}
@@ -1421,11 +1432,13 @@ async function sendBug(){
   const who=(typeof ME!=='undefined'&&ME.name)||(localStorage.getItem('cs_name')||'익명');
   const body=t+'\n\n---\n- 제보자: '+who+'\n'+bugContext();
   const title='[제보] '+t.replace(/\s+/g,' ').slice(0,40);
-  let ok=false;
-  try{const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,body})});ok=r.ok}catch(e){}
-  if(!ok){window.open('https://github.com/hye-jade/chosung-quiz/issues/new?labels=bug-report&title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body.slice(0,6000)),'_blank')}
-  $('#bugTxt').value='';$('#bug').classList.remove('on');toast(ok?'제보 고마워요! 🐞':'깃허브 창에서 제출을 눌러주세요');
+  const ok=await postBug({title,body});
+  if(!ok){try{const q=JSON.parse(localStorage.getItem('cs_bugq')||'[]');q.push({title,body});localStorage.setItem('cs_bugq',JSON.stringify(q.slice(-10)))}catch(e){}}
+  $('#bugTxt').value='';$('#bug').classList.remove('on');toast('제보 고마워요! 🛠️');
 }
+async function postBug(x){try{const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)});return r.ok}catch(e){return false}}
+// 못 보낸 제보는 다음 접속 때 다시 보내기
+setTimeout(async()=>{try{const q=JSON.parse(localStorage.getItem('cs_bugq')||'[]');if(!q.length)return;const left=[];for(const x of q)if(!(await postBug(x)))left.push(x);localStorage.setItem('cs_bugq',JSON.stringify(left))}catch(e){}},4000);
 function myName(){const n=$('#nameIn').value.trim();if(!n){toast('이름을 먼저 써 주세요');$('#nameIn').focus();return null}try{localStorage.setItem('cs_name',n)}catch(e){}return n}
 function sendGuess(){
   const inp=$('#guess');const v=inp.value.trim();inp.focus();if(!v)return;inp.value='';
@@ -1478,7 +1491,7 @@ function renderLobby(){
   setTimeout(()=>{if(taKeep){const t=$('#customIn');if(t){t.value=taKeep.v;t.focus();t.setSelectionRange(taKeep.s,taKeep.s)}}},0);
   const chip=(on,a,k,v,label)=>`<button class="chip ${on?'on':''}" data-a="${a}" data-k="${k}" data-v="${v}">${label}</button>`;
   $('#lobby').innerHTML=`
-  <header class="bar"><div class="logo"><div class="cells"><span>초</span><span>성</span></div>퀴즈</div><div class="sp"></div><button class="mute ${bgmOn?'':'off'}" data-a="bgm" title="배경음악">🎵</button><button class="mute ${muted?'off':''}" data-a="mute" title="효과음">🔊</button><button class="mute" data-a="bug" title="버그 제보">🐞</button><button class="btn ghost" data-a="leave">나가기</button></header>
+  <header class="bar"><div class="logo"><div class="cells"><span>초</span><span>성</span></div>퀴즈</div><div class="sp"></div><button class="mute ${bgmOn?'':'off'}" data-a="bgm" title="배경음악">🎵</button><button class="mute ${muted?'off':''}" data-a="mute" title="효과음">🔊</button><button class="mute" data-a="bug" title="버그 제보">🛠️</button><button class="btn ghost" data-a="leave">나가기</button></header>
   <div class="lwrap">
     <div class="lcol">
       ${S.solo?'':`<div class="sheet codecard"><div class="k">방 번호</div><div class="code">${[...S.code].map(c=>`<span>${c}</span>`).join('')}</div>${host?'<button class="btn" data-a="copy">초대 링크 복사</button>':'<div class="hand">입장 완료!</div>'}</div>`}
@@ -1503,7 +1516,7 @@ function renderLobby(){
       <div class="modgrid"><button class="mod rand ${s.randRules?'on':''}" data-a="tog" data-k="randRules"><span class="e">🎲</span><b>랜덤 규칙</b><i class="sw"></i><small>가끔씩만 깜짝 규칙이 나와요${s.rules.length?' (켜 둔 것 중에서)':''}</small></button>${Object.entries(MODS).map(([k,m])=>`<button class="mod ${s.rules.includes(k)?'on':''}" data-a="rule" data-k="${k}"><span class="e">${m.e}</span><b>${m.n}</b><i class="sw"></i><small>${m.d}</small></button>`).join('')}</div>
       ${host?`<button class="disc" data-a="ui" data-k="adv">${UI.adv?'세부 설정 접기 ▴':'세부 설정 ▾'}</button>`:''}
       ${host&&UI.adv?`<div class="advbox">
-      <div class="lbl">과목 <span class="catall"><button class="mini2" data-a="catAll">전체 선택</button><button class="mini2" data-a="catNone">전체 해제</button></span></div>
+      <div class="lbl">과목 ${(()=>{const all=[...ALLCATS,...((s.custom||[]).length?['custom']:[])].every(k=>s.cats.includes(k));return `<button class="cattog ${all?'on':''}" data-a="${all?'catNone':'catAll'}"><i class="sw"></i>전체</button>`})()}</div>
       <div class="chips">${[...ALLCATS,...((s.custom||[]).length?['custom']:[])].map(k=>chip(s.cats.includes(k),'cat',k,'',CATS[k].e+' '+CATS[k].n)).join('')}</div>
       <div class="lbl">단어 난이도</div>
       <div class="chips">${Object.entries(DIFF).map(([k,v])=>chip((s.diff||'normal')===k,'set','diff',k,v.n)).join('')}</div>
