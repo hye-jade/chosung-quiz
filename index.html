@@ -641,6 +641,13 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
   .race.vert .lanes{height:min(40vh,380px)}
 }
 @media (max-width:860px){#game .right .chatpanel{order:-1}}
+
+/* 데스크톱: 로비와 게임 화면 틀 맞추기 (왼쪽 넓은 칸 + 오른쪽 360px) */
+@media (min-width:861px){
+  .lwrap,#game .gwrap{max-width:1400px;width:100%;box-sizing:border-box;padding:22px;gap:22px}
+  .lwrap{grid-template-columns:minmax(0,1fr) 360px}
+  .lwrap>.lcol:first-child{order:2}
+}
 </style>
 </head>
 <body>
@@ -798,7 +805,7 @@ async function loadDefs(){try{const r=await fetch('defs.json');if(r.ok)Object.as
 /* 사전 뜻에서 '모호한 한마디' 뽑기: 정의의 마지막 명사구 */
 function defKind(d){if(!d)return null;let t=d.replace(/[.…]+$/,'').trim();
   let m=t.match(/(\S+)의 (하나|일종|한 가지|총칭)$/);if(m&&!m[1].includes('○')&&m[1].length>=2)return m[1].replace(/[\d·]+/g,'');
-  const ws=t.split(' ');let k=ws.slice(-1)[0];if(k.length<2||k.includes('○')||/^(것|일|데|사람|말|중|수|때)$/.test(k)&&false)return null;
+  const ws=t.split(' ');let k=ws.slice(-1)[0];if(k.length<2||k.includes('○')||/(함|됨|짐|임|있음|없음|하기|되기)$/.test(k)||/^(것|일|데|말|중|수|때|상태|모양|성질|행동|짓)$/.test(k))return null;
   return k===t?null:k}
 /* 단어별 힌트 사다리: 모호 → 구체 */
 function freeHint(c){if(c.len>2)return null;if(c.freeT===undefined){const l=hintLadder(c.w,c.mods);c.freeT=l[0]||(DESC.get(c.w.a)&&informative(DESC.get(c.w.a))?'📖 '+DESC.get(c.w.a):null)}return c.freeT}
@@ -1064,16 +1071,18 @@ function nextQuestion(){
   }
   g.cur=c;g.phase='q';broadcast();
 }
-/* ---------- marathon: 각자 다른 문제 ---------- */
+/* ---------- marathon: 모두 같은 순서의 문제를 각자 속도로 ---------- */
 function startMarathon(){
-  const g=G;g.mEnd=Date.now()+MARATHON_MS;g.mar={};g.phase='q';g.cur=null;
+  const g=G;g.mEnd=Date.now()+MARATHON_MS;g.mar={};g.marSeq=[];g.phase='q';g.cur=null;
   for(const id of g.order)marInit(id);
   broadcast();
 }
 function marInit(id){G.mar[id]={n:0,cur:null,prev:null};marNext(id)}
 function marNext(id){
   const m=G.mar[id],p=G.players[id];if(!m||!p)return;const now=Date.now();
-  m.n++;p.delta=0;const c=makeQ(pickWord(),questionMods(),now,0);m.cur=c;
+  const i=m.n;m.n++;p.delta=0;G.marSeq=G.marSeq||[];
+  if(!G.marSeq[i])G.marSeq[i]={w:pickWord(),mods:questionMods()};
+  const s=G.marSeq[i],c=makeQ(s.w,s.mods.slice(),now,0);m.cur=c;
   if(p.bot){m.botAt=now+rnd(11000,26000)+c.len*1300;m.botOk=Math.random()<.55}
 }
 function marGuess(pid,text){
@@ -1224,7 +1233,7 @@ function chat(pid,txt){
   const c=G.cur;let spoil=false;
   const n=norm(txt);
   if(G.phase==='q'&&c)spoil=c.w.acc.some(a=>a&&n.includes(a));
-  if(G.mar)for(const k in G.mar){const mc=G.mar[k]&&G.mar[k].cur;if(mc&&mc.w.acc.some(a=>a&&n.includes(a)))spoil=true}
+  if(G.mar&&G.marSeq)for(const s of G.marSeq){if(s&&s.w.acc.some(a=>a&&n.includes(a)))spoil=true}
   pushFeed({k:'chat',who:pid,txt:spoil?'🤫 (정답 스포 방지!)':txt});broadcast();
 }
 function skip(pid){
@@ -1436,7 +1445,7 @@ function rebuildHost(snap){
   G.round=snap.round||0;G.q=snap.settings.mode==='marathon'?0:(snap.q||0);G.golden=snap.golden;
   pushFeed({k:'sys',txt:`${G.players[me].name}님이 새 방장이 됐어요`});
   if(snap.phase==='lobby'||snap.phase==='final')G.phase=snap.phase;
-  else if(snap.settings.mode==='marathon'){G.phase='q';G.mEnd=Date.now()+Math.max(5000,snap.mRemain||0);G.mar={};for(const id of G.order)marInit(id)}
+  else if(snap.settings.mode==='marathon'){G.phase='q';G.mEnd=Date.now()+Math.max(5000,snap.mRemain||0);G.mar={};G.marSeq=[];for(const id of G.order)marInit(id)}
   else if(snap.phase==='break'){G.phase='break';G.phaseEnd=Date.now()+3000}
   else{G.phase='reveal';G.cur=null;G.phaseEnd=Date.now()+2500}
 }
@@ -1597,7 +1606,7 @@ function renderLobby(){
       <div class="sheet">
         <h3>채점 기준</h3>
         ${mar?`<div class="pts one"><div><b>1점</b><span>한 문제 맞힐 때마다</span></div></div>
-        <ul class="plist"><li>각자 다른 문제를 풀어요</li><li>내 정답·오답은 나만 보여요</li><li>모르면 스킵하고 다음 문제로</li><li>찬스는 한 판에 3번까지</li><li>5분 뒤 점수 높은 사람이 우승</li></ul>`
+        <ul class="plist"><li>맞힐 때마다 1점 · 긴 문제 2점</li><li>찬스는 한 판에 3번까지</li></ul>`
         :`<div class="pts"><div><b>3점</b><span>1등</span></div><div><b>2점</b><span>2등</span></div><div><b>1점</b><span>3등부터</span></div></div>
         <ul class="plist"><li>틀려도 무감점</li><li>찬스 쓰면 1점 · 한 판에 ${S.hlim||Math.max(2,Math.round(s.qn/4))}번까지</li><li>🔑 한 글자 공개 치트키 · 한 판에 ${S.clim||1}번</li>${s.golden?'<li>골든벨 교시는 점수 2배</li>':''}<li>🎉 8글자 이상 긴 문제도 점수 2배</li></ul>`}
       </div>
@@ -1690,7 +1699,7 @@ function renderGame(){
     O.classList.add('on');
     const rl=(st.randRules?[]:st.rules).concat(st.mode==='vowel'?['vowel']:[]);
     const rules=(st.randRules?'<div class="rulecard"><b>🎲 랜덤 규칙</b><small>가끔 깜짝 규칙이 나와요!</small></div>':'')+(rl.length?rl.map(k=>`<div class="rulecard"><b>${LABEL[k].e} ${LABEL[k].n}</b><small>${(MODS[k]||{d:'초성 대신 모음을 보고 맞혀요'}).d}</small></div>`).join(''):'');
-    O.innerHTML=st.mode==='marathon'?`<div class="period">마라톤<small>각자 다른 문제 · 5분 동안 많이 맞히기</small></div><div class="rulecards">${rules}</div><div class="hand">곧 시작해요…</div>`
+    O.innerHTML=st.mode==='marathon'?`<div class="period">마라톤<small>5분 동안 많이 맞히기</small></div><div class="rulecards">${rules}</div><div class="hand">곧 시작해요…</div>`
       :`<div class="period">${S.round}교시<small>${S.round===S.rounds&&S.rounds>1?'마지막 교시':(rl.length||st.randRules?'오늘의 규칙':'정석 초성퀴즈')}</small></div>${S.golden?'<div class="goldline">🔔 골든벨 교시 · 모든 점수 2배</div>':''}<div class="rulecards">${rules}</div><div class="hand">곧 시작해요…</div>`;
   }else if(S.phase==='break'){
     O.classList.add('on');
@@ -1712,7 +1721,7 @@ function renderGame(){
       if(done){const r=c.correct.find(x=>x.id===myId);msg.innerHTML=`<span class="yes">⭕ ${c.timed?c.cmap[myId]+'등으로 ':''}정답! +${r?r.pts:0}</span>${c.timed?' 다른 친구들을 기다리는 중…':''}`}
       else if(sk)msg.textContent='스킵했어요 · 모두 스킵하면 정답을 보여줘요';
       else if(lastWrong&&Date.now()-lastWrong.t<2600)msg.innerHTML=lastWrong.close?`<span class="close">🔺 아깝다! 「${esc(lastWrong.txt)}」 초성은 맞는데 정답은 아니에요</span>`:`<span class="nope">❌ 땡! 「${esc(lastWrong.txt)}」 아니에요</span> 다시 써 보세요`;
-      else msg.innerHTML=st.mode==='marathon'?(S.mprev?`직전 문제 정답: <b class="pa ${S.mprev.ok?'ok':''}">${esc(S.mprev.a)}</b> ${S.mprev.ok?'⭕':'➡️ 스킵'}`:'각자 다른 문제를 풀어요 · 모르면 스킵!'):me&&me.streak>=2?`🔥 ${me.streak}연속 정답 중!`:(c&&!c.timed?'먼저 맞히는 사람이 가져가요 · 모르겠으면 스킵':'초성이 맞으면 정답으로, 아니면 그냥 채팅으로 올라가요');
+      else msg.innerHTML=st.mode==='marathon'?(S.mprev?`직전 문제 정답: <b class="pa ${S.mprev.ok?'ok':''}">${esc(S.mprev.a)}</b> ${S.mprev.ok?'⭕':'➡️ 스킵'}`:''):me&&me.streak>=2?`🔥 ${me.streak}연속 정답 중!`:(c&&!c.timed?'먼저 맞히는 사람이 가져가요 · 모르겠으면 스킵':'초성이 맞으면 정답으로, 아니면 그냥 채팅으로 올라가요');
     }else if(S.phase==='reveal')msg.textContent=`정답은 "${c?c.ans:''}"`;
     else msg.textContent='';
   }
