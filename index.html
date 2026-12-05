@@ -302,7 +302,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
 @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 .ansmsg{font-family:var(--hand);font-size:16px;color:var(--ink2);min-height:28px;margin-top:6px}
 .ansmsg b{color:var(--red);font-weight:400}
-.hostctl{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.hostctl{position:absolute;right:16px;bottom:14px;z-index:30;display:flex;gap:8px}
 .hostctl:empty{display:none}
 .localbtn{border:2px solid var(--ink);background:#fff;border-radius:6px;padding:8px 14px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
 .localbtn:disabled{opacity:.5;box-shadow:none;text-decoration:line-through}
@@ -702,6 +702,7 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
         <div id="gBoard" class="gboard"></div>
         <div class="actrow"><button class="btn" data-a="hint" id="hintBtn">찬스</button><button class="btn cheat" data-a="cheat" id="cheatBtn">🔑</button><button class="btn ghost" data-a="skip" id="skipBtn">스킵</button></div>
         <div id="gOverlay" class="overlay"></div>
+        <div id="hostCtl" class="hostctl"></div>
       </div>
     </div>
     <aside class="right">
@@ -716,7 +717,6 @@ details.rules ul{margin:6px 0 0;padding-left:18px}
         <div id="judge" class="judge"></div><div style="display:none">
         </div>
         <div id="ansMsg" class="ansmsg"></div>
-        <div id="hostCtl" class="hostctl"></div>
       </div>
     </aside>
   </main>
