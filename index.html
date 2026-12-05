@@ -759,7 +759,7 @@ function defKind(d){if(!d)return null;let t=d.replace(/[.…]+$/,'').trim();
 /* 단어별 힌트 사다리: 모호 → 구체 */
 function freeHint(c){if(c.len>2)return null;if(c.freeT===undefined){const l=hintLadder(c.w);c.freeT=l[0]||(DESC.get(c.w.a)?'📖 '+DESC.get(c.w.a):null)}return c.freeT}
 function hintLadder(w){
-  const H=HINTS[w.a];
+  const H=HINTS[w.cat+':'+w.a];
   if(H&&H.length){const kind=H.filter(x=>x[0]==='kind'),tr=shuf(H.filter(x=>x[0]==='triv')),df=H.filter(x=>x[0]==='def');
     const d=defOf(w);
     return [...kind.map(x=>'🌫️ '+x[1]),...tr.map(x=>'💬 '+x[1]),...df.map(x=>'📖 '+x[1]),...(d&&!df.length?['📖 뜻: '+d]:[])]}
@@ -1099,11 +1099,11 @@ async function fetchDesc(w){
       const j=await r.json();if(j.type!=='standard'||!j.extract)continue;const t=maskDesc(j.extract,w.a);
       if(t){DESC.set(w.a,t);
         // 실시간 위키 요약으로 힌트 사다리 만들기 (데이터에 없는 최신 단어용)
-        if(!HINTS[w.a]){const L=[];const d=j.description&&!j.description.includes(w.a)?j.description:null;if(d)L.push(['kind',d]);
+        if(!HINTS[w.cat+':'+w.a]){const L=[];const d=j.description&&!j.description.includes(w.a)?j.description:null;if(d)L.push(['kind',d]);
           const ss=String(j.extract).replace(/\([^)]*\)/g,'').split(/(?<=다\.)\s+/).slice(1,4);
           const bare=w.a.replace(/ /g,'');
           for(const s0 of ss){const m=maskDesc(s0,w.a);if(m&&m.length<=110&&!(bare.length>=3&&[...Array(bare.length-1).keys()].some(i=>m.includes(bare.slice(i,i+2)))))L.push(['triv',m])}
-          L.push(['def',t]);if(L.length>1)HINTS[w.a]=L}
+          L.push(['def',t]);if(L.length>1)HINTS[w.cat+':'+w.a]=L}
         return}}catch(e){}
   }
 }
