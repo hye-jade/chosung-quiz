@@ -1040,6 +1040,11 @@ setInterval(()=>{
 },150);
 
 /* ---------- peer setup ---------- */
+const PEER_OPTS={debug:1,config:{iceServers:[
+  {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443'],username:'openrelayproject',credential:'openrelayproject'}
+]}};
+function keepAlive(pr){pr.on('disconnected',()=>{if(!pr.destroyed)setTimeout(()=>{try{pr.reconnect()}catch(e){}},800)})}
 const PFX='chosung-quiz-';
 function setupHostPeer(pr){
   pr.on('connection',cn=>{
@@ -1069,7 +1074,7 @@ function hostOnline(){
   const name=myName();if(!name)return;
   const code=String(rnd(1000,9999));
   toast('방을 여는 중…');
-  peer=new Peer(PFX+code);
+  peer=new Peer(PFX+code,PEER_OPTS);keepAlive(peer);
   peer.on('open',()=>{
     mode='host';myId='host';loadDict();newGame(code);addPlayer('host',name);ASSETS.host={av:ME.av,snd:ME.snd};
     history.replaceState(null,'','?room='+code);broadcast();
@@ -1097,17 +1102,23 @@ function joinOnline(){
   const code=$('#codeIn').value.replace(/\D/g,'');
   if(code.length!==4){toast('방 번호 4자리를 입력해 주세요');$('#codeIn').focus();return}
   toast('방에 들어가는 중…');roomCode=code;myNameStr=name;
-  peer=new Peer();
+  peer=new Peer(PEER_OPTS);keepAlive(peer);
   peer.on('open',id=>{myId=id;mode='client';connectHost()});
   peer.on('error',e=>{
     if(e.type==='peer-unavailable'&&reconn){if(++reconn.tries<14)return setTimeout(connectHost,1500);reconn=null;toast('방에 다시 연결하지 못했어요');return setTimeout(goHome,1500)}
-    if(mode==='client'||mode===null)toast(e.type==='peer-unavailable'?'그 번호의 방을 찾을 수 없어요':'연결 실패: '+e.type);
+    if(mode==='client'||mode===null){toast(e.type==='peer-unavailable'?'그 번호의 방을 찾을 수 없어요 · 방 번호를 다시 확인해 주세요':e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'연결 서버에 접속하지 못했어요 · 잠시 후 다시 시도해 주세요':'연결 실패: '+e.type);if(e.type==='peer-unavailable'){connectHost.tries=0;setTimeout(goHome,2500)}}
   });
 }
 function connectHost(){
   if(!peer||mode!=='client')return;
   const cn=peer.connect(PFX+roomCode,{reliable:true});hostConn=cn;
-  cn.on('open',()=>{reconn=null;lastHeard=Date.now();cn.send({t:'j',n:myNameStr,av:ME.av,snd:ME.snd});history.replaceState(null,'','?room='+roomCode)});
+  const tries=(connectHost.tries=(connectHost.tries||0)+1);
+  setTimeout(()=>{if(mode==='client'&&hostConn===cn&&!cn.open){
+    try{cn.close()}catch(e){}
+    if(tries<3){toast('연결이 느려요… 다시 시도 중');connectHost()}
+    else{connectHost.tries=0;toast('방에 연결하지 못했어요. 방 번호를 확인하거나, 같은 와이파이에서 다시 해 보세요');setTimeout(goHome,2500)}
+  }},9000);
+  cn.on('open',()=>{connectHost.tries=0;reconn=null;lastHeard=Date.now();cn.send({t:'j',n:myNameStr,av:ME.av,snd:ME.snd});history.replaceState(null,'','?room='+roomCode)});
   cn.on('data',d=>{lastHeard=Date.now();if(d.t==='as'){Object.assign(ASSETS,d.a);return render()}if(d.t==='as1'){ASSETS[d.id]=d.a;return render()}if(d.t==='bye'){if(hostConn===cn){hostConn=null;try{cn.close()}catch(e){}onHostLost()}return}if(d.t==='p')return;if(d.t==='s')setState(d.s);else if(d.t==='full'){toast('방이 꽉 찼어요');setTimeout(goHome,1500)}});
   cn.on('close',()=>{if(mode==='client'&&hostConn===cn)onHostLost()});
 }
@@ -1121,7 +1132,7 @@ function onHostLost(){
   else{reconn={tries:0};setTimeout(connectHost,2200)}
 }
 function becomeHost(snap,tries=0){
-  const np=new Peer(PFX+roomCode);
+  const np=new Peer(PFX+roomCode,PEER_OPTS);keepAlive(np);
   np.on('open',()=>{
     const old=peer;peer=np;mode='host';hostConn=null;try{old&&old.destroy()}catch(e){}
     loadDict();rebuildHost(snap);setupHostPeer(np);broadcast();
